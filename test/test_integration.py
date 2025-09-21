@@ -14,10 +14,16 @@ import subprocess
 import requests
 import threading
 from pathlib import Path
-from database import CodeDatabase
-from indexer import CodeIndexer
-from semantic_search import SemanticSearchEngine
-from tree_parser import TreeSitterParser
+
+# 添加项目根目录到Python路径
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
+sys.path.insert(0, str(project_root / "src" / "core"))
+
+from src.core.database import CodeDatabase
+from src.core.indexer import CodeIndexer
+from src.core.semantic_search import SemanticSearchEngine
+from src.core.tree_parser import TreeSitterParser
 
 class IntegrationTestSuite:
     """集成测试套件"""

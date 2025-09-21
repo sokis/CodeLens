@@ -12,7 +12,7 @@ server:
 
 # 数据库配置
 database:
-  file: "ai_code_search.db"
+  file: "search.db"
   backup_enabled: true
   backup_interval: 1800  # 30分钟，更频繁的备份
   # AI编辑器专用索引优化
@@ -20,7 +20,7 @@ database:
   enable_semantic_cache: true
 
 # 数据库文件路径（兼容性配置）
-db_file: "ai_code_search.db"
+db_file: "search.db"
 
 # 搜索配置 - AI编辑器优化
 search:

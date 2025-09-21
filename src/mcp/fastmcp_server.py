@@ -111,8 +111,25 @@ def load_ai_editor_config(config_path: str = "mcp_config.yaml") -> Dict[str, Any
         
     except FileNotFoundError:
         logger.error(f"配置文件 {config_path} 不存在")
+        # 设置默认的AI编辑器配置
+        ai_defaults = {
+            'ai_editor': {
+                'response_timeout': 15,
+                'max_context_lines': 50,
+                'include_docstrings': True,
+                'include_comments': True,
+                'syntax_highlighting': True,
+                'code_structure_analysis': True,
+                'auto_completion_hints': True
+            },
+            'performance': {
+                'parallel_processing': True,
+                'memory_optimization': True,
+                'index_preloading': True
+            }
+        }
         return {
-            'database': {'file': 'ai_code_search.db'},
+            'database': {'file': 'search.db'},
             'search': {'max_results': 20, 'default_limit': 15},
             'repository': {'search_directories': ['.']},
             'ai_editor': ai_defaults['ai_editor'],
@@ -144,7 +161,7 @@ def initialize_ai_components(config_path: str = "mcp_config.yaml"):
     search_engine = SemanticSearchEngine(config_path)
     
     # 使用AI编辑器优化的数据库配置
-    db_file = config.get('database', {}).get('file', 'ai_code_search.db')
+    db_file = config.get('database', {}).get('file', 'search.db')
     if not os.path.isabs(db_file):
         db_file = os.path.abspath(db_file)
     
@@ -352,7 +369,7 @@ async def get_function_details(function_name: str, file_path: Optional[str] = No
     """
     try:
         # 直接创建数据库实例，不依赖全局变量
-        config = load_config()
+        config = load_ai_editor_config()
         db_file = config.get('database', {}).get('file', 'search.db')
         if not os.path.isabs(db_file):
             db_file = os.path.abspath(db_file)
@@ -398,7 +415,7 @@ async def get_database_stats() -> str:
         logger.debug(f"get_database_stats - 当前工作目录: {os.getcwd()}")
         
         # 加载配置
-        config = load_config(str(config_path))
+        config = load_ai_editor_config(str(config_path))
         
         # 获取数据库路径
         db_path = config.get('database', {}).get('file', 'search.db')

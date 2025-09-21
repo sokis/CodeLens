@@ -19,9 +19,11 @@ import os
 from pathlib import Path
 
 # 添加父目录到Python路径
-sys.path.append('..')
+project_root = Path(__file__).parent.parent
+sys.path.insert(0, str(project_root))
+sys.path.insert(0, str(project_root / "src" / "mcp"))
 
-from fastmcp_server import search_code, get_file_content, get_function_details, get_database_stats
+from src.mcp.fastmcp_server import search_code, get_file_content, get_function_details, get_database_stats
 
 
 async def test_search_code():
