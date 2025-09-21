@@ -191,7 +191,7 @@ python3 api_client_example.py --interactive
 ```yaml
 # 数据库配置
 database:
-  path: "search.db"
+  path: ".codelens/search.db"
   
 # 搜索引擎配置
 search:

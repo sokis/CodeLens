@@ -207,13 +207,41 @@ def search_engine(populated_db):
 @pytest.fixture
 def tree_parser():
     """创建树解析器实例"""
-    return TreeParser()
+    import tempfile
+    import yaml
+    
+    # 创建临时配置文件
+    temp_dir = tempfile.mkdtemp()
+    config_path = os.path.join(temp_dir, 'config.yaml')
+    config_content = {
+        'database': {'file': 'test.db'},
+        'search': {'max_results': 100},
+        'indexing': {'batch_size': 100}
+    }
+    with open(config_path, 'w') as f:
+        yaml.dump(config_content, f)
+        
+    return TreeParser(config_path)
 
 
 @pytest.fixture
 def code_indexer(temp_db):
     """创建代码索引器实例"""
-    return CodeIndexer(temp_db)
+    import tempfile
+    import yaml
+    
+    # 创建临时配置文件
+    temp_dir = tempfile.mkdtemp()
+    config_path = os.path.join(temp_dir, 'config.yaml')
+    config_content = {
+        'database': {'file': temp_db.db_path},
+        'search': {'max_results': 100},
+        'indexing': {'batch_size': 100}
+    }
+    with open(config_path, 'w') as f:
+        yaml.dump(config_content, f)
+        
+    return CodeIndexer(config_path)
 
 
 @pytest.fixture

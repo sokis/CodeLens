@@ -1,0 +1,205 @@
+# 开发环境配置文件
+# 覆盖主配置文件中的设置，专为开发环境优化
+
+# 继承主配置
+extends: "config.yaml"
+
+# ==================== 开发环境覆盖配置 ====================
+
+# 项目信息（开发版本）
+project:
+  name: "local-code-search-dev"
+  version: "2.0.0-dev"
+  description: "本地代码搜索系统 - 开发版本"
+
+# 数据库配置（开发环境）
+database:
+  file: "search_dev.db"
+  path: "search_dev.db"
+  backup_enabled: false  # 开发环境不需要自动备份
+  cache_size: 1000  # 较小的缓存
+  enable_wal: false  # 开发环境可以关闭WAL提高写入速度
+
+# 日志配置（开发环境）
+logging:
+  level: "DEBUG"  # 开发环境使用DEBUG级别
+  console_output: true
+  file: "logs/dev.log"
+  
+  # 开发环境详细日志
+  loggers:
+    search: "DEBUG"
+    indexer: "DEBUG"
+    api: "DEBUG"
+    mcp: "DEBUG"
+    database: "INFO"
+
+# 缓存配置（开发环境）
+cache:
+  enabled: true
+  size: 500  # 较小的缓存
+  ttl: 60  # 1分钟，便于开发调试
+  cleanup_interval: 120  # 2分钟
+
+# 搜索引擎配置（开发环境）
+search_engine:
+  max_results: 50  # 开发环境限制结果数量
+  timeout: 10  # 较短的超时时间
+  enable_parallel_search: false  # 开发环境关闭并行搜索便于调试
+  thread_pool_size: 2
+
+# 索引配置（开发环境）
+indexing:
+  strategy: "lazy"  # 开发环境使用懒加载策略
+  auto_update: true
+  update_interval: 60  # 1分钟，更频繁的更新
+  optimize_interval: 1800  # 30分钟
+  
+  # 开发环境只索引常见文件类型
+  include_patterns:
+    - "*.py"
+    - "*.js"
+    - "*.ts"
+    - "*.java"
+    - "*.cpp"
+    - "*.c"
+    - "*.go"
+    - "*.rs"
+    - "*.html"
+    - "*.css"
+    - "*.json"
+    - "*.yaml"
+    - "*.md"
+
+# API服务配置（开发环境）
+api:
+  host: "127.0.0.1"  # 只绑定本地
+  port: 8000
+  debug: true  # 开启调试模式
+  
+  # 开发环境安全配置
+  cors_enabled: true
+  cors_origins: ["http://localhost:3000", "http://127.0.0.1:3000"]
+  rate_limiting: false  # 开发环境关闭限流
+  
+  # 开发环境响应配置
+  max_response_size: 5242880  # 5MB，较小的响应大小
+  response_timeout: 10
+  enable_compression: false  # 开发环境关闭压缩便于调试
+  
+  # 开发环境认证
+  auth_enabled: false
+  api_key_required: false
+
+# MCP服务配置（开发环境）
+mcp:
+  server:
+    name: "local-code-search-mcp-dev"
+    version: "2.0.0-dev"
+    description: "本地代码搜索MCP服务器 - 开发版本"
+    
+    host: "127.0.0.1"
+    port: 3001  # 使用不同端口避免冲突
+    
+    # 开发环境响应配置
+    max_response_size: 25000  # 较小的响应大小
+    response_timeout: 5  # 较短的超时时间
+  
+  tools:
+    code_search:
+      max_results: 25  # 开发环境限制结果数量
+      context_lines: 2  # 较少的上下文行数
+    
+    file_operations:
+      max_file_size: "512KB"  # 较小的文件大小限制
+
+# CLI工具配置（开发环境）
+cli:
+  interface:
+    colors: true
+    progress_bar: true
+    verbose: true  # 开发环境默认详细输出
+    
+  output:
+    format: "table"
+    max_width: 100
+    
+  interactive:
+    enabled: true
+    history_file: ".search_history_dev"
+    auto_complete: true
+    
+  batch:
+    parallel_jobs: 2  # 较少的并行任务
+    chunk_size: 50
+
+# 性能监控配置（开发环境）
+monitoring:
+  metrics:
+    enabled: true
+    collection_interval: 30  # 30秒，更频繁的收集
+    retention_days: 7  # 较短的保留时间
+    
+  health_check:
+    enabled: true
+    endpoint: "/health"
+    interval: 15  # 15秒
+    
+  statistics:
+    enabled: true
+    track_queries: true
+    track_performance: true
+    track_errors: true
+
+# 安全配置（开发环境）
+security:
+  input_validation:
+    max_query_length: 500  # 较短的查询长度
+    sanitize_input: true
+    
+  file_access:
+    restrict_to_project: true
+    # 开发环境允许更多文件类型
+    allowed_extensions: [".py", ".js", ".ts", ".java", ".cpp", ".c", ".go", ".rs", ".php", ".rb", ".swift", ".kt", ".scala", ".html", ".css", ".scss", ".less", ".vue", ".jsx", ".tsx", ".md", ".txt", ".json", ".yaml", ".xml", ".toml", ".ini", ".cfg", ".conf", ".log"]
+    blocked_paths: ["/etc", "/var", "/usr", "/sys", "/proc", "/dev"]  # 移除/tmp限制
+    
+  resource_limits:
+    max_memory_usage: "200MB"  # 较小的内存限制
+    max_cpu_usage: 60  # 较低的CPU使用率
+    max_file_size: "5MB"
+    max_search_time: 10  # 较短的搜索时间
+
+# 开发配置
+development:
+  debug: true  # 开启调试模式
+  verbose_logging: true  # 详细日志
+  
+  # 开发工具
+  hot_reload: true  # 开启热重载
+  auto_restart: true  # 自动重启
+  
+  # 测试配置
+  testing:
+    enabled: true
+    test_data_path: "tests/data"
+    mock_responses: true  # 开发环境启用模拟响应
+
+# 开发环境特有配置
+dev_tools:
+  # 代码热重载
+  hot_reload:
+    enabled: true
+    watch_patterns: ["*.py", "*.js", "*.ts", "*.yaml"]
+    ignore_patterns: ["*.pyc", "__pycache__", "node_modules"]
+    
+  # 调试工具
+  debugging:
+    enabled: true
+    breakpoint_support: true
+    profiling: true
+    
+  # 开发服务器
+  dev_server:
+    auto_open_browser: false
+    live_reload: true
+    watch_config: true

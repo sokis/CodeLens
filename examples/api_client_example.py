@@ -17,13 +17,31 @@ os.environ['NO_PROXY'] = '*'
 class CodeSearchAPIClient:
     """代码搜索API客户端"""
     
-    def __init__(self, base_url: str = "http://127.0.0.1:5002"):
+    def __init__(self, base_url: str = None):
         """
         初始化API客户端
         
         Args:
-            base_url: API服务器基础URL
+            base_url: API服务器基础URL，默认从配置文件读取
         """
+        if base_url is None:
+            # 尝试从配置文件读取默认URL
+            try:
+                import yaml
+                from pathlib import Path
+                config_path = Path(__file__).parent.parent / "config" / "config.yaml"
+                if config_path.exists():
+                    with open(config_path, 'r', encoding='utf-8') as f:
+                        config = yaml.safe_load(f)
+                    api_config = config.get('api_server', {})
+                    host = api_config.get('host', '127.0.0.1')
+                    port = api_config.get('ports', {}).get('api_server', 5002)
+                    base_url = f"http://{host}:{port}"
+                else:
+                    base_url = "http://127.0.0.1:5002"  # 后备默认值
+            except Exception:
+                base_url = "http://127.0.0.1:5002"  # 后备默认值
+        
         self.base_url = base_url.rstrip('/')
         self.session = requests.Session()
         self.session.headers.update({
@@ -300,14 +318,14 @@ def main():
     import argparse
     
     parser = argparse.ArgumentParser(description='代码搜索API客户端示例')
-    parser.add_argument('--url', default='http://127.0.0.1:5002', help='API服务器URL')
+    parser.add_argument('--url', help='API服务器URL（覆盖配置文件）')
     parser.add_argument('--interactive', '-i', action='store_true', help='启动交互模式')
     
     args = parser.parse_args()
     
     # 更新客户端URL
     global client
-    client = CodeSearchAPIClient(args.url)
+    client = CodeSearchAPIClient(args.url)  # 如果args.url为None，会从配置文件读取
     
     if args.interactive:
         interactive_mode()

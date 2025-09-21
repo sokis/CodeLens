@@ -64,7 +64,7 @@ install_dependencies() {
 # 配置MCP服务器
 configure_mcp() {
     local project_path=${1:-"."}
-    local config_file="config/mcp_config.yaml"
+    local config_file="config.yaml"
     
     print_info "配置MCP服务器..."
     
@@ -118,7 +118,7 @@ NC='\033[0m'
 echo -e "${BLUE}启动 MCP 代码搜索服务器...${NC}"
 
 # 检查配置文件
-if [ ! -f "config/mcp_config.yaml" ]; then
+if [ ! -f "config.yaml" ]; then
     echo "错误: 配置文件不存在，请先运行 setup_mcp.sh"
     exit 1
 fi
@@ -247,7 +247,7 @@ main() {
     print_success "MCP 服务器设置完成！"
     echo ""
     print_info "接下来的步骤:"
-    echo "1. 检查配置文件: config/mcp_config.yaml"
+    echo "1. 检查配置文件: config.yaml"
     echo "2. 根据需要调整安全设置和性能参数"
     echo "3. 运行启动脚本: ./start_mcp_server.sh"
     echo ""

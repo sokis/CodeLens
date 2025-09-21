@@ -34,17 +34,17 @@ class SemanticSearchEngine:
         if config_path is None:
             # 尝试多个可能的配置文件路径
             possible_paths = [
-                os.path.join(os.path.dirname(__file__), '..', 'config', 'config.yaml'),
-                os.path.join(os.path.dirname(__file__), '..', 'config', 'search_config.yaml'),
+                os.path.join(os.path.dirname(__file__), '..', '..', 'config.yaml'),
                 'config.yaml',
-                'config/config.yaml'
+                os.path.join(os.path.dirname(__file__), '..', '..', 'config', 'config.yaml'),  # 向后兼容
+                'config/config.yaml'  # 向后兼容
             ]
             config_path = self._find_config_file(possible_paths)
         
         self.config = self._load_config(config_path)
         self.config_file = config_path  # 保存配置文件路径
         # 支持两种配置格式：新格式 database.file 和旧格式 db_file
-        db_file = self.config.get('database', {}).get('file', self.config.get('db_file', 'search.db'))
+        db_file = self.config.get('database', {}).get('file', self.config.get('db_file', '.codelens/search.db'))
         
         # 初始化数据库连接，增加错误处理
         try:
@@ -54,7 +54,7 @@ class SemanticSearchEngine:
             logger = logging.getLogger(__name__)
             logger.error(f"数据库初始化失败: {e}")
             # 使用默认数据库文件作为备选
-            self.db = CodeDatabase('search.db')
+            self.db = CodeDatabase('.codelens/search.db')
         
         # 初始化 spaCy（如果可用）
         self.nlp = None
@@ -109,46 +109,132 @@ class SemanticSearchEngine:
     
     def _load_config(self, config_path: str) -> Dict[str, Any]:
         """
-        加载配置文件
+        加载配置文件，支持配置继承机制
+        
+        配置加载顺序：
+        1. 加载默认配置文件 (config/config.yaml)
+        2. 加载用户配置文件，覆盖默认配置
+        3. 如果都失败，使用硬编码的默认配置
         
         Args:
-            config_path: 配置文件路径
+            config_path: 用户配置文件路径
             
         Returns:
-            配置字典
+            合并后的配置字典
         """
+        # 1. 加载默认配置
+        default_config = self._load_default_config()
+        
+        # 2. 如果没有指定用户配置文件，直接返回默认配置
+        if not config_path:
+            return default_config
+        
+        # 3. 加载用户配置并合并
         try:
             with open(config_path, 'r', encoding='utf-8') as f:
-                config = yaml.safe_load(f)
+                user_config = yaml.safe_load(f) or {}
                 import logging
                 logger = logging.getLogger(__name__)
-                logger.info(f"成功加载配置文件: {config_path}")
-                return config
+                logger.info(f"成功加载用户配置文件: {config_path}")
+                
+                # 深度合并配置
+                merged_config = self._merge_configs(default_config, user_config)
+                logger.info("配置继承完成：默认配置 + 用户配置覆盖")
+                return merged_config
+                
         except FileNotFoundError:
             import logging
             logger = logging.getLogger(__name__)
-            logger.warning(f"配置文件 {config_path} 不存在，使用默认配置")
-            return self._get_default_config()
+            logger.warning(f"用户配置文件 {config_path} 不存在，使用默认配置")
+            return default_config
         except yaml.YAMLError as e:
             import logging
             logger = logging.getLogger(__name__)
-            logger.error(f"配置文件 {config_path} 格式错误: {e}，使用默认配置")
-            return self._get_default_config()
+            logger.error(f"用户配置文件 {config_path} 格式错误: {e}，使用默认配置")
+            return default_config
         except Exception as e:
             import logging
             logger = logging.getLogger(__name__)
-            logger.error(f"加载配置文件 {config_path} 时发生错误: {e}，使用默认配置")
-            return self._get_default_config()
+            logger.error(f"加载用户配置文件 {config_path} 时发生错误: {e}，使用默认配置")
+            return default_config
     
+    def _load_default_config(self) -> Dict[str, Any]:
+        """
+        加载默认配置文件
+        
+        注意：此方法已优化为配置继承机制的一部分
+        现在从默认配置文件加载基础配置，失败时使用硬编码后备方案
+        
+        尝试从以下位置加载默认配置：
+        1. config/config.yaml
+        2. 如果失败，使用硬编码的默认配置
+        
+        Returns:
+            默认配置字典
+        """
+        # 查找默认配置文件
+        default_config_paths = [
+            os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'config', 'config.yaml'),
+            os.path.join(os.path.expanduser('~'), '.local-code', 'config.yaml'),
+            'config/config.yaml'
+        ]
+        
+        for config_path in default_config_paths:
+            try:
+                if os.path.exists(config_path):
+                    with open(config_path, 'r', encoding='utf-8') as f:
+                        config = yaml.safe_load(f)
+                        import logging
+                        logger = logging.getLogger(__name__)
+                        logger.info(f"成功加载默认配置文件: {config_path}")
+                        return config
+            except Exception as e:
+                import logging
+                logger = logging.getLogger(__name__)
+                logger.warning(f"加载默认配置文件失败 {config_path}: {e}")
+                continue
+        
+        # 如果所有默认配置文件都加载失败，使用硬编码配置
+        import logging
+        logger = logging.getLogger(__name__)
+        logger.warning("所有默认配置文件加载失败，使用硬编码默认配置")
+        return self._get_default_config()
+
+    def _merge_configs(self, default_config: Dict[str, Any], user_config: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        深度合并配置字典，用户配置覆盖默认配置
+        
+        Args:
+            default_config: 默认配置字典
+            user_config: 用户配置字典
+            
+        Returns:
+            合并后的配置字典
+        """
+        merged = default_config.copy()
+        
+        for key, value in user_config.items():
+            if key in merged and isinstance(merged[key], dict) and isinstance(value, dict):
+                # 递归合并嵌套字典
+                merged[key] = self._merge_configs(merged[key], value)
+            else:
+                # 直接覆盖
+                merged[key] = value
+        
+        return merged
+
     def _get_default_config(self) -> Dict[str, Any]:
         """
-        获取默认配置
+        获取默认基础配置
+        
+        注意：此方法现在主要作为配置继承机制的后备方案
+        实际基础配置应通过配置文件进行管理
         
         Returns:
             默认配置字典
         """
         return {
-            'database': {'file': 'search.db'},
+            'database': {'file': '.codelens/search.db'},
             'search': {'max_results': 10},
             'repository': {'path': '.'},
             'spacy': {'model': 'zh_core_web_sm'},
@@ -280,43 +366,38 @@ class SemanticSearchEngine:
     
     def _load_keywords_from_config(self) -> Dict[str, List[str]]:
         """
-        从配置文件加载关键词
+        从配置文件加载关键词，支持配置继承机制
+        
+        加载顺序：
+        1. 从默认配置文件加载关键词
+        2. 从用户配置文件加载关键词并覆盖默认配置
+        3. 如果都失败，使用硬编码的默认关键词
         
         Returns:
             关键词映射字典
         """
-        config_paths = [
-            os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'config', 'keywords.yaml'),
-            os.path.join(os.path.expanduser('~'), '.local-code', 'keywords.yaml'),
-            'keywords.yaml'
-        ]
+        try:
+            # 从配置中获取关键词映射
+            keywords_config = self.config.get('keywords', {})
+            
+            # 转换配置格式为关键词映射
+            keywords = {}
+            for category, subcategories in keywords_config.items():
+                if isinstance(subcategories, dict):
+                    for concept, terms in subcategories.items():
+                        if isinstance(terms, list):
+                            keywords[concept] = terms
+            
+            if keywords:
+                logging.info("从配置继承机制加载关键词")
+                return keywords
+                
+        except Exception as e:
+            logging.warning(f"从配置加载关键词失败: {e}")
         
-        for config_path in config_paths:
-            try:
-                if os.path.exists(config_path):
-                    with open(config_path, 'r', encoding='utf-8') as f:
-                        config_data = yaml.safe_load(f)
-                    
-                    # 转换配置格式为关键词映射
-                    keywords = {}
-                    for category, subcategories in config_data.items():
-                        if category == 'keyword_weights':
-                            continue  # 权重配置单独处理
-                        
-                        if isinstance(subcategories, dict):
-                            for concept, terms in subcategories.items():
-                                if isinstance(terms, list):
-                                    keywords[concept] = terms
-                    
-                    if keywords:
-                        logging.info(f"从配置文件加载关键词: {config_path}")
-                        return keywords
-                        
-            except Exception as e:
-                logging.warning(f"加载配置文件失败 {config_path}: {e}")
-                continue
-        
-        return {}
+        # 如果配置加载失败，使用硬编码的默认关键词
+        logging.info("使用硬编码的默认关键词")
+        return self._get_default_keywords()
     
     def _load_custom_keywords(self) -> Dict[str, List[str]]:
         """
@@ -372,58 +453,49 @@ class SemanticSearchEngine:
     
     def _load_keyword_weights(self) -> Dict[str, float]:
         """
-        加载关键词权重配置
+        加载关键词权重配置，支持配置继承
+        
+        加载顺序：
+        1. 从默认配置文件加载权重
+        2. 从用户配置文件加载权重并覆盖
+        3. 如果都失败，使用硬编码权重
         
         Returns:
             关键词权重字典
         """
+        # 使用配置继承机制加载权重
+        config = self.config
+        weight_config = config.get('keyword_weights', {})
+        
         weights = {}
-        
-        # 尝试从配置文件加载权重
-        config_paths = [
-            os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), 'config', 'keywords.yaml'),
-            os.path.join(os.path.expanduser('~'), '.local-code', 'keywords.yaml'),
-            'keywords.yaml'
-        ]
-        
-        for config_path in config_paths:
-            try:
-                if os.path.exists(config_path):
-                    with open(config_path, 'r', encoding='utf-8') as f:
-                        config_data = yaml.safe_load(f)
-                    
-                    # 提取权重配置
-                    weight_config = config_data.get('keyword_weights', {})
-                    if weight_config:
-                        # 处理不同优先级的权重
-                        high_priority = weight_config.get('high_priority', [])
-                        medium_priority = weight_config.get('medium_priority', [])
-                        low_priority = weight_config.get('low_priority', [])
-                        
-                        # 分配权重
-                        for keyword in high_priority:
-                            weights[keyword.lower()] = 3.0
-                        for keyword in medium_priority:
-                            weights[keyword.lower()] = 2.0
-                        for keyword in low_priority:
-                            weights[keyword.lower()] = 1.0
-                        
-                        logging.info(f"从配置文件加载关键词权重: {config_path}")
-                        break
-                        
-            except Exception as e:
-                logging.warning(f"加载权重配置失败 {config_path}: {e}")
-                continue
-        
-        # 如果没有配置文件，使用默认权重
-        if not weights:
+        if weight_config:
+            # 处理不同优先级的权重
+            high_priority = weight_config.get('high_priority', [])
+            medium_priority = weight_config.get('medium_priority', [])
+            low_priority = weight_config.get('low_priority', [])
+            
+            # 分配权重
+            for keyword in high_priority:
+                weights[keyword.lower()] = 3.0
+            for keyword in medium_priority:
+                weights[keyword.lower()] = 2.0
+            for keyword in low_priority:
+                weights[keyword.lower()] = 1.0
+            
+            logging.info(f"从配置加载关键词权重，共 {len(weights)} 个")
+        else:
+            # 如果配置中没有权重设置，使用硬编码默认权重
             weights = self._get_default_keyword_weights()
+            logging.info("使用硬编码默认关键词权重")
         
         return weights
     
     def _get_default_keyword_weights(self) -> Dict[str, float]:
         """
-        获取默认关键词权重
+        获取默认关键词权重配置
+        
+        注意：此方法现在主要作为配置继承机制的后备方案
+        实际权重配置应通过配置文件进行管理
         
         Returns:
             默认权重字典
@@ -482,7 +554,10 @@ class SemanticSearchEngine:
     
     def _get_default_keywords(self) -> Dict[str, List[str]]:
         """
-        加载编程相关关键词映射
+        获取默认关键词映射配置
+        
+        注意：此方法现在主要作为配置继承机制的后备方案
+        实际关键词配置应通过配置文件进行管理
         
         包含现代软件开发的各个技术领域和编程概念，
         支持中英文术语，覆盖前端、后端、云原生、AI/ML等领域
@@ -862,10 +937,110 @@ class SemanticSearchEngine:
     
     def _build_term_mappings(self) -> Dict[str, List[str]]:
         """
-        构建中英文编程术语映射表
+        从配置文件构建中英文编程术语映射表
+        
+        从keywords.yaml配置文件中读取各个分类的关键词，
+        自动构建中英文双向映射关系
         
         Returns:
-            术语映射字典
+            术语映射字典，包含中英文双向映射
+        """
+        try:
+            # 尝试从配置文件读取术语映射
+            return self._load_term_mappings_from_config()
+        except Exception as e:
+            # 如果配置文件读取失败，使用默认映射并记录警告
+            logging.warning(f"无法从配置文件加载术语映射，使用默认映射: {e}")
+            return self._get_default_term_mappings()
+    
+    def _load_term_mappings_from_config(self) -> Dict[str, List[str]]:
+        """
+        从配置文件加载术语映射，支持配置继承机制
+        
+        加载顺序：
+        1. 从默认配置文件加载术语映射
+        2. 从用户配置文件加载术语映射并覆盖默认配置
+        3. 如果都失败，使用硬编码的默认术语映射
+        
+        Returns:
+            从配置文件构建的术语映射字典
+        """
+        try:
+            # 从配置中获取术语映射
+            term_mappings_config = self.config.get('term_mappings', {})
+            
+            if term_mappings_config:
+                logging.info("从配置继承机制加载术语映射")
+                return term_mappings_config
+            
+            # 如果没有直接的term_mappings配置，尝试从keywords配置构建
+            keywords_config = self.config.get('keywords', {})
+            if keywords_config:
+                term_mappings = {}
+                
+                # 从keywords配置构建术语映射
+                for category, subcategories in keywords_config.items():
+                    if isinstance(subcategories, dict):
+                        for concept, keywords in subcategories.items():
+                            if isinstance(keywords, list):
+                                # 分离中英文关键词
+                                english_terms = []
+                                chinese_terms = []
+                                
+                                for keyword in keywords:
+                                    if self._is_chinese(keyword):
+                                        chinese_terms.append(keyword)
+                                    else:
+                                        english_terms.append(keyword)
+                                
+                                # 构建双向映射
+                                # 英文 -> 中文及相关英文术语
+                                for en_term in english_terms:
+                                    related_terms = chinese_terms + [t for t in english_terms if t != en_term]
+                                    if related_terms:
+                                        term_mappings[en_term] = related_terms
+                                
+                                # 中文 -> 英文及相关中文术语
+                                for cn_term in chinese_terms:
+                                    related_terms = english_terms + [t for t in chinese_terms if t != cn_term]
+                                    if related_terms:
+                                        term_mappings[cn_term] = related_terms
+                
+                if term_mappings:
+                    logging.info("从配置继承机制构建术语映射")
+                    return term_mappings
+                
+        except Exception as e:
+            logging.warning(f"从配置加载术语映射失败: {e}")
+        
+        # 如果配置加载失败，使用硬编码的默认术语映射
+        logging.info("使用硬编码的默认术语映射")
+        return self._get_default_term_mappings()
+    
+    def _is_chinese(self, text: str) -> bool:
+        """
+        判断文本是否包含中文字符
+        
+        Args:
+            text: 待检测的文本
+            
+        Returns:
+            是否包含中文字符
+        """
+        for char in text:
+            if '\u4e00' <= char <= '\u9fff':
+                return True
+        return False
+    
+    def _get_default_term_mappings(self) -> Dict[str, List[str]]:
+        """
+        获取默认术语映射配置
+        
+        注意：此方法现在主要作为配置继承机制的后备方案
+        实际术语映射配置应通过配置文件进行管理
+        
+        Returns:
+            默认术语映射字典
         """
         return {
             # 基础编程概念
@@ -875,105 +1050,25 @@ class SemanticSearchEngine:
             '类': ['class', 'object', 'cls'],
             'variable': ['变量', 'var', 'let', 'const'],
             '变量': ['variable', 'var', 'let', 'const'],
-            'interface': ['接口', 'contract', '契约'],
-            '接口': ['interface', 'contract'],
-            'module': ['模块', 'package', '包', 'library', '库'],
-            '模块': ['module', 'package', 'library'],
             
             # 数据库相关
             'database': ['数据库', 'db', '库'],
             '数据库': ['database', 'db'],
             'query': ['查询', 'select', '选择'],
             '查询': ['query', 'select'],
-            'insert': ['插入', 'add', '添加', '新增'],
-            '插入': ['insert', 'add'],
-            'update': ['更新', 'modify', '修改'],
-            '更新': ['update', 'modify'],
-            'delete': ['删除', 'remove', '移除'],
-            '删除': ['delete', 'remove'],
             
             # 用户认证
             'login': ['登录', 'signin', '登入'],
             '登录': ['login', 'signin'],
-            'register': ['注册', 'signup', '注册'],
-            '注册': ['register', 'signup'],
             'auth': ['认证', 'authentication', '验证'],
             '认证': ['auth', 'authentication'],
-            'permission': ['权限', 'access', '访问'],
-            '权限': ['permission', 'access'],
             
-            # 业务逻辑
-            'payment': ['支付', 'pay', '付款'],
-            '支付': ['payment', 'pay'],
-            'order': ['订单', 'purchase', '购买'],
-            '订单': ['order', 'purchase'],
-            'user': ['用户', 'customer', '客户'],
-            '用户': ['user', 'customer'],
-            
-            # 技术概念
+            # 基本技术概念
             'api': ['接口', 'endpoint', '端点'],
             'service': ['服务', 'business', '业务'],
             '服务': ['service', 'business'],
-            'config': ['配置', 'setting', '设置'],
-            '配置': ['config', 'setting'],
-            'log': ['日志', 'logger', '记录'],
-            '日志': ['log', 'logger'],
-            'error': ['错误', 'exception', '异常'],
-            '错误': ['error', 'exception'],
-            '异常': ['error', 'exception'],
             'test': ['测试', 'testing', '检测'],
-            '测试': ['test', 'testing'],
-            
-            # 前端相关
-            'component': ['组件', 'widget', '控件'],
-            '组件': ['component', 'widget'],
-            'state': ['状态', 'status', '状况'],
-            '状态': ['state', 'status'],
-            'style': ['样式', 'css', '风格'],
-            '样式': ['style', 'css'],
-            
-            # 算法相关
-            'sort': ['排序', 'order', '排列'],
-            '排序': ['sort', 'order'],
-            'search': ['搜索', 'find', '查找'],
-            '搜索': ['search', 'find'],
-            'algorithm': ['算法', 'algo', '算法'],
-            '算法': ['algorithm', 'algo'],
-            
-            # 性能相关
-            'optimize': ['优化', 'performance', '性能'],
-            '优化': ['optimize', 'performance'],
-            '性能': ['optimize', 'performance'],
-            'cache': ['缓存', 'buffer', '缓冲'],
-            '缓存': ['cache', 'buffer'],
-            
-            # 网络相关
-            'http': ['网络', 'web', '网页'],
-            'request': ['请求', 'req', '要求'],
-            '请求': ['request', 'req'],
-            'response': ['响应', 'resp', '回应'],
-            '响应': ['response', 'resp'],
-            
-            # 数据处理
-            'json': ['数据', 'data', '信息'],
-            'parse': ['解析', 'analyze', '分析'],
-            '解析': ['parse', 'analyze'],
-            'format': ['格式', 'structure', '结构'],
-            '格式': ['format', 'structure'],
-            
-            # 安全相关
-            'encrypt': ['加密', 'secure', '安全'],
-            '加密': ['encrypt', 'secure'],
-            'hash': ['哈希', 'digest', '摘要'],
-            '哈希': ['hash', 'digest'],
-            
-            # 部署运维
-            'deploy': ['部署', 'release', '发布'],
-            '部署': ['deploy', 'release'],
-            'monitor': ['监控', 'watch', '监视'],
-            '监控': ['monitor', 'watch'],
-            'docker': ['容器', 'container', '集装箱'],
-            '容器': ['docker', 'container']
+            '测试': ['test', 'testing']
         }
     
     def _get_candidates(self, processed_query: Dict[str, Any], limit: int) -> List[Dict[str, Any]]:

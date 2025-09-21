@@ -15,23 +15,30 @@ from flask import Flask, request, jsonify, render_template_string, send_from_dir
 # 导入本地模块
 # 添加核心模块路径
 core_path = Path(__file__).parent.parent / "core"
+utils_path = Path(__file__).parent.parent / "utils"
 sys.path.insert(0, str(core_path))
+sys.path.insert(0, str(utils_path))
 
 # 直接使用绝对导入，避免相对导入问题
 try:
     from core.semantic_search import SemanticSearchEngine
     from core.database import CodeDatabase
+    from utils.config_utils import load_ai_editor_config, get_database_path
 except ImportError:
     # 如果绝对导入失败，尝试直接导入
     try:
         from semantic_search import SemanticSearchEngine
         from database import CodeDatabase
+        from config_utils import load_ai_editor_config, get_database_path
     except ImportError:
         # 最后尝试从当前包导入
         import semantic_search
         import database
         SemanticSearchEngine = semantic_search.SemanticSearchEngine
         CodeDatabase = database.CodeDatabase
+        # 如果无法导入公共工具，使用本地实现
+        load_ai_editor_config = None
+        get_database_path = None
 
 import yaml
 
@@ -39,16 +46,28 @@ import yaml
 class CodeSearchWebApp:
     """代码搜索 Web 应用"""
     
-    def __init__(self, config_path: str = "config.yaml"):
+    def __init__(self, config_path: str = ".codelens/config.yml"):
         """
         初始化 Web 应用
         
         Args:
-            config_path: 配置文件路径
+            config_path: 配置文件路径，默认使用统一的配置文件 .codelens/config.yml
         """
-        self.config = self._load_config(config_path)
+        # 使用公共配置加载函数，如果不可用则使用本地实现
+        if load_ai_editor_config is not None:
+            self.config = load_ai_editor_config(config_path)
+        else:
+            self.config = self._load_ai_editor_config(config_path)
+            
         self.search_engine = SemanticSearchEngine(config_path)
-        self.db = CodeDatabase(self.config['db_file'])
+        
+        # 获取数据库文件路径，支持新旧配置格式
+        if get_database_path is not None:
+            db_file = get_database_path(self.config)
+        else:
+            db_file = self._get_database_path()
+            
+        self.db = CodeDatabase(db_file)
         
         # 创建 Flask 应用
         self.app = Flask(__name__)
@@ -57,18 +76,166 @@ class CodeSearchWebApp:
         # 注册路由
         self._register_routes()
     
-    def _load_config(self, config_path: str) -> dict:
+    def _load_ai_editor_config(self, config_path: str) -> dict:
         """
-        加载配置文件
+        加载AI编辑器优化的配置文件，与 MCP 服务器使用相同的配置策略
         
         Args:
             config_path: 配置文件路径
             
         Returns:
-            配置字典
+            配置字典，包含AI编辑器专用设置
         """
-        with open(config_path, 'r', encoding='utf-8') as f:
-            return yaml.safe_load(f)
+        try:
+            with open(config_path, 'r', encoding='utf-8') as f:
+                config_data = yaml.safe_load(f)
+                
+            # 验证AI编辑器配置
+            if not config_data.get('server', {}).get('ai_optimized', False):
+                print("警告: 配置文件未启用AI编辑器优化，建议更新配置")
+                
+            # 处理搜索目录配置，确保基于工作目录
+            if 'repository' in config_data and 'search_directories' in config_data['repository']:
+                search_dirs = config_data['repository']['search_directories']
+                current_dir = os.getcwd()
+                absolute_dirs = []
+                
+                for dir_path in search_dirs:
+                    if not os.path.isabs(dir_path):
+                        # 相对路径转换为基于工作目录的绝对路径
+                        absolute_dirs.append(os.path.join(current_dir, dir_path))
+                    else:
+                        absolute_dirs.append(dir_path)
+                
+                config_data['repository']['search_directories'] = absolute_dirs
+                print(f"🔍 搜索目录已基于工作目录处理: {absolute_dirs}")
+                
+            # 设置默认的AI编辑器配置
+            ai_defaults = {
+                'ai_editor': {
+                    'response_timeout': 15,
+                    'max_context_lines': 50,
+                    'include_docstrings': True,
+                    'include_comments': True,
+                    'syntax_highlighting': True,
+                    'code_structure_analysis': True,
+                    'auto_completion_hints': True
+                },
+                'performance': {
+                    'parallel_processing': True,
+                    'memory_optimization': True,
+                    'index_preloading': True
+                }
+            }
+            
+            # 合并默认配置
+            for key, value in ai_defaults.items():
+                if key not in config_data:
+                    config_data[key] = value
+                else:
+                    config_data[key] = {**value, **config_data[key]}
+                    
+            return config_data
+            
+        except FileNotFoundError:
+            print(f"警告: 配置文件 {config_path} 不存在，使用默认配置")
+            
+            # 确保配置文件目录存在
+            config_dir = os.path.dirname(config_path)
+            if config_dir and not os.path.exists(config_dir):
+                os.makedirs(config_dir, exist_ok=True)
+                print(f"📁 已创建配置文件目录: {config_dir}")
+            
+            # 生成基于工作目录的默认配置
+            current_dir = os.getcwd()
+            ai_defaults = {
+                'ai_editor': {
+                    'response_timeout': 15,
+                    'max_context_lines': 50,
+                    'include_docstrings': True,
+                    'include_comments': True,
+                    'syntax_highlighting': True,
+                    'code_structure_analysis': True,
+                    'auto_completion_hints': True
+                },
+                'performance': {
+                    'parallel_processing': True,
+                    'memory_optimization': True,
+                    'index_preloading': True
+                }
+            }
+            default_config = {
+                'database': {'file': '.codelens/search.db'},
+                'search': {'max_results': 20, 'default_limit': 15},
+                'repository': {'search_directories': [current_dir]},
+                'ai_editor': ai_defaults['ai_editor'],
+                'performance': ai_defaults['performance']
+            }
+            
+            # 保存默认配置到文件
+            try:
+                with open(config_path, 'w', encoding='utf-8') as f:
+                    yaml.dump(default_config, f, default_flow_style=False, allow_unicode=True, indent=2)
+                print(f"📝 已生成默认配置文件: {config_path}")
+            except Exception as e:
+                print(f"警告: 无法保存默认配置文件: {e}")
+            
+            return default_config
+        except yaml.YAMLError as e:
+            print(f"错误: 配置文件格式错误: {e}")
+            return self._get_default_config()
+        except Exception as e:
+            print(f"警告: 加载配置文件 {config_path} 失败: {e}，使用默认配置")
+            return self._get_default_config()
+    
+    def _get_default_config(self) -> dict:
+        """
+        获取默认配置
+        
+        Returns:
+            默认配置字典
+        """
+        return {
+            'database': {
+                'path': '.codelens/search.db'
+            },
+            'search': {
+                'model_name': 'sentence-transformers/all-MiniLM-L6-v2',
+                'max_results': 50,
+                'similarity_threshold': 0.3,
+                'cache_size': 1000
+            }
+        }
+    
+    def _get_database_path(self) -> str:
+        """
+        获取数据库文件路径，支持新旧配置格式并基于工作目录
+        与 MCP 服务器使用相同的数据库路径策略
+        
+        Returns:
+            数据库文件路径
+        """
+        # 支持旧格式的 db_file 字段
+        if 'db_file' in self.config:
+            db_file = self.config['db_file']
+        # 支持新格式的 database.file 字段（与 MCP 服务器一致）
+        elif 'database' in self.config and 'file' in self.config['database']:
+            db_file = self.config['database']['file']
+        # 支持 database.path 字段（向后兼容）
+        elif 'database' in self.config and 'path' in self.config['database']:
+            db_file = self.config['database']['path']
+        else:
+            # 使用默认路径
+            db_file = '.codelens/search.db'
+        
+        # 基于当前工作目录解析相对路径
+        if not os.path.isabs(db_file):
+            db_file = os.path.join(os.getcwd(), '.codelens', os.path.basename(db_file))
+        
+        # 确保目录存在
+        os.makedirs(os.path.dirname(db_file), exist_ok=True)
+        
+        return db_file
     
     def _register_routes(self):
         """注册 Flask 路由"""
@@ -646,40 +813,62 @@ class CodeSearchWebApp:
     
     def run(self, host: str = None, port: int = None, debug: bool = None):
         """
-        启动 Web 服务
+        启动Web服务器
         
         Args:
-            host: 主机地址
-            port: 端口号
-            debug: 调试模式
+            host: 主机地址，默认从配置文件读取
+            port: 端口号，默认从配置文件读取
+            debug: 调试模式，默认从配置文件读取
         """
-        host = host or self.config.get('web_host', 'localhost')
-        port = port or self.config.get('web_port', 5000)
-        debug = debug if debug is not None else self.config.get('debug', False)
+        # 使用统一配置文件的 web 配置
+        web_config = self.config.get('web', {})
+        server_config = web_config.get('server', {})
+        
+        host = host or server_config.get('host', 'localhost')
+        port = port or server_config.get('port', 5000)
+        debug = debug if debug is not None else server_config.get('debug', False)
         
         print(f"🚀 启动代码搜索服务...")
         print(f"📍 访问地址: http://{host}:{port}")
-        print(f"🔍 数据库: {self.config['db_file']}")
-        print(f"📁 仓库路径: {self.config.get('repo_path', 'N/A')}")
+        
+        # 获取数据库路径
+        db_path = self._get_database_path()
+        print(f"🔍 数据库: {db_path}")
+        
+        # 获取搜索目录
+        search_dirs = self.config.get('repository', {}).get('search_directories', ['.'])
+        print(f"📁 搜索目录: {search_dirs}")
         
         self.app.run(host=host, port=port, debug=debug)
 
 
 def main():
-    """主函数"""
+    """主函数，启动 Web 应用"""
     import argparse
     
-    parser = argparse.ArgumentParser(description="代码搜索 Web 服务")
-    parser.add_argument("--config", default="config.yaml", help="配置文件路径")
-    parser.add_argument("--host", default="localhost", help="主机地址")
-    parser.add_argument("--port", type=int, default=5000, help="端口号")
-    parser.add_argument("--debug", action="store_true", help="调试模式")
+    parser = argparse.ArgumentParser(description='代码搜索 Web 服务')
+    parser.add_argument('--config', default='.codelens/config.yml', 
+                       help='配置文件路径 (默认: .codelens/config.yml)')
+    parser.add_argument('--host', help='服务器主机地址（覆盖配置文件）')
+    parser.add_argument('--port', type=int, help='服务器端口（覆盖配置文件）')
+    parser.add_argument('--debug', action='store_true', help='启用调试模式（覆盖配置文件）')
     
     args = parser.parse_args()
     
-    # 创建并启动 Web 应用
-    app = CodeSearchWebApp(args.config)
-    app.run(host=args.host, port=args.port, debug=args.debug)
+    try:
+        app = CodeSearchWebApp(args.config)
+        print(f"🚀 启动代码搜索 Web 服务...")
+        print(f"📁 配置文件: {args.config}")
+        
+        # 运行服务器，命令行参数会覆盖配置文件
+        app.run(
+            host=args.host,
+            port=args.port,
+            debug=args.debug if args.debug else None
+        )
+    except Exception as e:
+        print(f"❌ 启动失败: {e}")
+        sys.exit(1)
 
 
 # 创建全局app实例供导入使用（使用默认配置避免文件依赖）

@@ -46,7 +46,7 @@ pip install -r requirements.txt
 ```yaml
 # 数据库配置
 database:
-  file: "search.db"
+  file: ".codelens/search.db"
 
 # 搜索配置
 search:

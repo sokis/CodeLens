@@ -1,16 +1,862 @@
-# 数据库配置
+# 本地代码搜索系统 - 主配置文件
+# 包含所有核心配置，简化配置管理
+
+# ==================== 项目基本信息 ====================
+project:
+  name: "local-code-search"
+  version: "2.0.0"
+  description: "本地代码搜索系统"
+  author: "Local Code Search Team"
+  license: "MIT"
+
+# ==================== 数据库配置 ====================
 database:
-  path: "data/code_database.db"
+  # 数据库文件路径
+  file: ".codelens/search.db"
+  path: ".codelens/search.db"  # 兼容旧版本
+  
+  # 备份配置
+  backup_enabled: true
+  backup_interval: 1800  # 30分钟
   backup_path: "data/backups/"
   auto_backup: true
-  backup_interval: 3600  # 秒
-
-# 搜索配置
-search:
-  model_name: "sentence-transformers/all-MiniLM-L6-v2"
-  max_results: 50
-  similarity_threshold: 0.3
-  cache_size: 1000
+  max_backups: 10
   
-  # 引用增强搜索配置
-  enhanced_search_config: "config/search_config.yaml"
+  # 性能优化
+  enable_wal: true
+  cache_size: 2000
+  timeout: 30
+  connection_pool_size: 10
+  
+  # 索引优化
+  auto_vacuum: true
+  synchronous: "NORMAL"
+  journal_mode: "WAL"
+
+# ==================== 日志配置 ====================
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "logs/app.log"
+  max_size: "10MB"
+  backup_count: 5
+  console_output: true
+  
+  # 分级日志
+  loggers:
+    search: "INFO"
+    indexer: "INFO"
+    api: "INFO"
+    mcp: "INFO"
+    database: "WARNING"
+
+# ==================== 缓存配置 ====================
+cache:
+  enabled: true
+  size: 1000
+  ttl: 300  # 5分钟
+  cleanup_interval: 600  # 10分钟
+  
+  # 缓存策略
+  strategy: "LRU"  # LRU, LFU, FIFO
+  memory_limit: "100MB"
+  disk_cache: false
+
+# ==================== 基础路径配置 ====================
+paths:
+  # 数据目录
+  data_dir: "data"
+  logs_dir: "logs"
+  cache_dir: "cache"
+  config_dir: "config"
+  
+  # 临时文件
+  temp_dir: "tmp"
+  upload_dir: "uploads"
+  
+  # 索引文件
+  index_dir: "data/index"
+  backup_dir: "data/backups"
+
+# ==================== 搜索引擎配置 ====================
+search_engine:
+  name: "LocalCodeSearchEngine"
+  version: "2.0.0"
+  description: "本地代码搜索引擎"
+  
+  # 引擎类型
+  engine_type: "hybrid"  # hybrid, semantic, keyword, fuzzy
+  
+  # 搜索模式
+  search_modes:
+    - "exact"      # 精确匹配
+    - "fuzzy"      # 模糊匹配
+    - "semantic"   # 语义搜索
+    - "regex"      # 正则表达式
+    - "wildcard"   # 通配符
+  
+  default_mode: "hybrid"
+  
+  # 搜索限制
+  max_results: 100
+  max_query_length: 1000
+  timeout: 30
+  
+  # 性能优化
+  enable_parallel_search: true
+  thread_pool_size: 4
+  batch_size: 1000
+
+# ==================== 支持的编程语言 ====================
+languages:
+  - "python"
+  - "javascript"
+  - "typescript"
+  - "java"
+  - "cpp"
+  - "c"
+  - "go"
+  - "rust"
+  - "php"
+  - "ruby"
+  - "swift"
+  - "kotlin"
+  - "scala"
+  - "clojure"
+  - "haskell"
+  - "ocaml"
+  - "r"
+  - "shell"
+
+# ==================== 索引配置 ====================
+indexing:
+  # 索引策略
+  strategy: "incremental"  # full, incremental, lazy
+  
+  # 索引类型
+  index_types:
+    - "content"     # 文件内容索引
+    - "metadata"    # 文件元数据索引
+    - "symbols"     # 符号索引
+    - "structure"   # 代码结构索引
+    - "semantic"    # 语义索引
+  
+  # 索引更新
+  auto_update: true
+  update_interval: 300  # 5分钟
+  watch_file_changes: true
+  
+  # 索引优化
+  optimize_interval: 3600  # 1小时
+  merge_segments: true
+  compress_index: true
+  
+  # 文件过滤
+  include_patterns:
+    - "*.py"
+    - "*.js"
+    - "*.ts"
+    - "*.java"
+    - "*.cpp"
+    - "*.c"
+    - "*.h"
+    - "*.go"
+    - "*.rs"
+    - "*.php"
+    - "*.rb"
+    - "*.swift"
+    - "*.kt"
+    - "*.scala"
+    - "*.clj"
+    - "*.hs"
+    - "*.ml"
+    - "*.r"
+    - "*.m"
+    - "*.sh"
+    - "*.bat"
+    - "*.ps1"
+    - "*.sql"
+    - "*.html"
+    - "*.css"
+    - "*.scss"
+    - "*.less"
+    - "*.vue"
+    - "*.jsx"
+    - "*.tsx"
+    - "*.json"
+    - "*.xml"
+    - "*.yaml"
+    - "*.yml"
+    - "*.toml"
+    - "*.ini"
+    - "*.cfg"
+    - "*.conf"
+    - "*.md"
+    - "*.rst"
+    - "*.txt"
+  
+  exclude_patterns:
+    - "*.pyc"
+    - "*.pyo"
+    - "*.pyd"
+    - "__pycache__"
+    - "node_modules"
+    - ".git"
+    - ".svn"
+    - ".hg"
+    - "*.log"
+    - "*.tmp"
+    - "*.temp"
+    - "*.cache"
+    - "*.lock"
+    - "dist"
+    - "build"
+    - "target"
+    - "bin"
+    - "obj"
+    - ".DS_Store"
+    - "Thumbs.db"
+
+# ==================== 搜索算法配置 ====================
+algorithms:
+  # 文本搜索算法
+  text_search:
+    algorithm: "BM25"  # BM25, TF-IDF, Boolean
+    k1: 1.2
+    b: 0.75
+    
+  # 模糊搜索算法
+  fuzzy_search:
+    algorithm: "Levenshtein"  # Levenshtein, Jaro-Winkler, Soundex
+    max_distance: 2
+    min_similarity: 0.6
+    
+  # 语义搜索算法
+  semantic_search:
+    model: "sentence-transformers/all-MiniLM-L6-v2"
+    similarity_threshold: 0.7
+    max_candidates: 1000
+    
+  # 正则表达式
+  regex_search:
+    max_complexity: 1000
+    timeout: 5
+    flags: ["IGNORECASE", "MULTILINE"]
+
+# ==================== 搜索权重配置 ====================
+search_weights:
+  # 文件类型权重
+  file_types:
+    ".py": 1.0
+    ".js": 0.9
+    ".ts": 0.9
+    ".java": 0.8
+    ".cpp": 0.8
+    ".c": 0.8
+    ".go": 0.8
+    ".rs": 0.8
+    ".php": 0.7
+    ".rb": 0.7
+    ".swift": 0.7
+    ".kt": 0.7
+    ".scala": 0.7
+    ".html": 0.6
+    ".css": 0.5
+    ".md": 0.4
+    ".txt": 0.3
+  
+  # 匹配类型权重
+  match_types:
+    exact: 1.0
+    fuzzy: 0.8
+    semantic: 0.9
+    regex: 0.7
+    wildcard: 0.6
+  
+  # 位置权重
+  position_weights:
+    function_name: 1.0
+    class_name: 0.9
+    variable_name: 0.8
+    comment: 0.6
+    string_literal: 0.5
+    file_name: 0.7
+    directory_name: 0.4
+
+# ==================== 搜索策略配置 ====================
+search_strategies:
+  # 默认策略
+  default:
+    name: "balanced"
+    description: "平衡的搜索策略"
+    weights:
+      exact: 0.4
+      fuzzy: 0.2
+      semantic: 0.3
+      regex: 0.1
+  
+  # 精确搜索策略
+  precise:
+    name: "precise"
+    description: "精确搜索策略"
+    weights:
+      exact: 0.8
+      fuzzy: 0.1
+      semantic: 0.1
+      regex: 0.0
+  
+  # 智能搜索策略
+  smart:
+    name: "smart"
+    description: "智能搜索策略"
+    weights:
+      exact: 0.3
+      fuzzy: 0.2
+      semantic: 0.4
+      regex: 0.1
+  
+  # 模糊搜索策略
+  fuzzy:
+    name: "fuzzy"
+    description: "模糊搜索策略"
+    weights:
+      exact: 0.2
+      fuzzy: 0.6
+      semantic: 0.2
+      regex: 0.0
+
+# ==================== API服务配置 ====================
+api:
+  # 服务器配置
+  host: "0.0.0.0"
+  port: 8000
+  debug: false
+  
+  # 安全配置
+  cors_enabled: true
+  cors_origins: ["*"]
+  rate_limiting: true
+  max_requests_per_minute: 100
+  
+  # 响应配置
+  max_response_size: 10485760  # 10MB
+  response_timeout: 30
+  enable_compression: true
+  
+  # API版本
+  version: "v1"
+  prefix: "/api/v1"
+  
+  # 认证配置
+  auth_enabled: false
+  api_key_required: false
+  jwt_secret: "your-secret-key"
+  token_expiry: 3600  # 1小时
+
+# ==================== MCP服务配置 ====================
+mcp:
+  # MCP服务器配置
+  server:
+    name: "local-code-search-mcp"
+    version: "2.0.0"
+    description: "本地代码搜索MCP服务器，专为AI编辑器优化"
+    
+    # 服务器设置
+    host: "localhost"
+    port: 3000
+    protocol: "stdio"  # MCP协议使用stdio
+    
+    # 响应配置
+    structured_responses: true
+    max_response_size: 50000
+    response_timeout: 10
+    
+    # AI编辑器优化
+    ai_editor_optimized: true
+    context_aware: true
+    smart_suggestions: true
+  
+  # MCP工具配置
+  tools:
+    # 代码搜索工具
+    code_search:
+      enabled: true
+      max_results: 50
+      include_context: true
+      context_lines: 3
+      
+    # 文件操作工具
+    file_operations:
+      enabled: true
+      read_only: false
+      max_file_size: "1MB"
+      
+    # 项目分析工具
+    project_analysis:
+      enabled: true
+      analyze_dependencies: true
+      detect_patterns: true
+
+# ==================== CLI工具配置 ====================
+cli:
+  # 命令行界面配置
+  interface:
+    colors: true
+    progress_bar: true
+    verbose: false
+    
+  # 输出格式
+  output:
+    format: "table"  # table, json, csv, plain
+    max_width: 120
+    truncate_long_lines: true
+    
+  # 交互模式
+  interactive:
+    enabled: true
+    history_file: ".search_history"
+    auto_complete: true
+    
+  # 批处理模式
+  batch:
+    enabled: true
+    parallel_jobs: 4
+    chunk_size: 100
+
+# ==================== 编程关键词配置 ====================
+keywords:
+  # Python关键词
+  python:
+    - "def"
+    - "class"
+    - "import"
+    - "from"
+    - "if"
+    - "else"
+    - "elif"
+    - "for"
+    - "while"
+    - "try"
+    - "except"
+    - "finally"
+    - "with"
+    - "as"
+    - "lambda"
+    - "yield"
+    - "return"
+    - "break"
+    - "continue"
+    - "pass"
+    - "global"
+    - "nonlocal"
+    - "assert"
+    - "del"
+    - "and"
+    - "or"
+    - "not"
+    - "in"
+    - "is"
+    - "None"
+    - "True"
+    - "False"
+  
+  # JavaScript关键词
+  javascript:
+    - "function"
+    - "var"
+    - "let"
+    - "const"
+    - "if"
+    - "else"
+    - "for"
+    - "while"
+    - "do"
+    - "switch"
+    - "case"
+    - "default"
+    - "break"
+    - "continue"
+    - "return"
+    - "try"
+    - "catch"
+    - "finally"
+    - "throw"
+    - "new"
+    - "this"
+    - "typeof"
+    - "instanceof"
+    - "in"
+    - "delete"
+    - "void"
+    - "null"
+    - "undefined"
+    - "true"
+    - "false"
+  
+  # Java关键词
+  java:
+    - "public"
+    - "private"
+    - "protected"
+    - "static"
+    - "final"
+    - "abstract"
+    - "class"
+    - "interface"
+    - "extends"
+    - "implements"
+    - "import"
+    - "package"
+    - "if"
+    - "else"
+    - "for"
+    - "while"
+    - "do"
+    - "switch"
+    - "case"
+    - "default"
+    - "break"
+    - "continue"
+    - "return"
+    - "try"
+    - "catch"
+    - "finally"
+    - "throw"
+    - "throws"
+    - "new"
+    - "this"
+    - "super"
+    - "instanceof"
+    - "synchronized"
+    - "volatile"
+    - "transient"
+    - "native"
+    - "strictfp"
+    - "null"
+    - "true"
+    - "false"
+
+# ==================== 文件扩展名映射 ====================
+file_extensions:
+  python:
+    - ".py"
+    - ".pyw"
+    - ".pyi"
+  javascript:
+    - ".js"
+    - ".mjs"
+    - ".jsx"
+  typescript:
+    - ".ts"
+    - ".tsx"
+  java:
+    - ".java"
+  cpp:
+    - ".cpp"
+    - ".cxx"
+    - ".cc"
+    - ".hpp"
+    - ".hxx"
+  c:
+    - ".c"
+    - ".h"
+  go:
+    - ".go"
+  rust:
+    - ".rs"
+  php:
+    - ".php"
+  ruby:
+    - ".rb"
+  swift:
+    - ".swift"
+  kotlin:
+    - ".kt"
+  scala:
+    - ".scala"
+  clojure:
+    - ".clj"
+    - ".cljs"
+  haskell:
+    - ".hs"
+  ocaml:
+    - ".ml"
+    - ".mli"
+  r:
+    - ".r"
+    - ".R"
+  shell:
+    - ".sh"
+    - ".bash"
+    - ".zsh"
+
+# ==================== 术语映射配置 ====================
+mappings:
+  # 编程语言别名
+  language_aliases:
+    "py": "python"
+    "js": "javascript"
+    "ts": "typescript"
+    "cpp": "c++"
+    "cxx": "c++"
+    "cc": "c++"
+    "hpp": "c++"
+    "hxx": "c++"
+    "rb": "ruby"
+    "sh": "shell"
+    "bash": "shell"
+    "zsh": "shell"
+    "ps1": "powershell"
+    "kt": "kotlin"
+    "rs": "rust"
+    "go": "golang"
+    "php": "php"
+    "swift": "swift"
+    "scala": "scala"
+    "clj": "clojure"
+    "hs": "haskell"
+    "ml": "ocaml"
+    "r": "r"
+    "m": "objective-c"
+    "mm": "objective-c++"
+  
+  # 文件类型映射
+  file_type_mappings:
+    ".py": "python"
+    ".pyw": "python"
+    ".pyi": "python"
+    ".js": "javascript"
+    ".mjs": "javascript"
+    ".jsx": "javascript"
+    ".ts": "typescript"
+    ".tsx": "typescript"
+    ".java": "java"
+    ".cpp": "c++"
+    ".cxx": "c++"
+    ".cc": "c++"
+    ".c": "c"
+    ".h": "c"
+    ".hpp": "c++"
+    ".hxx": "c++"
+    ".go": "golang"
+    ".rs": "rust"
+    ".php": "php"
+    ".rb": "ruby"
+    ".swift": "swift"
+    ".kt": "kotlin"
+    ".scala": "scala"
+    ".clj": "clojure"
+    ".hs": "haskell"
+    ".ml": "ocaml"
+    ".r": "r"
+    ".R": "r"
+    ".m": "objective-c"
+    ".mm": "objective-c++"
+    ".sh": "shell"
+    ".bash": "shell"
+    ".zsh": "shell"
+    ".fish": "shell"
+    ".ps1": "powershell"
+    ".html": "html"
+    ".htm": "html"
+    ".css": "css"
+    ".scss": "scss"
+    ".sass": "sass"
+    ".less": "less"
+    ".vue": "vue"
+    ".json": "json"
+    ".xml": "xml"
+    ".yaml": "yaml"
+    ".yml": "yaml"
+    ".toml": "toml"
+    ".ini": "ini"
+    ".cfg": "config"
+    ".conf": "config"
+    ".md": "markdown"
+    ".rst": "restructuredtext"
+    ".txt": "text"
+  
+  # 搜索术语同义词
+  search_synonyms:
+    "function": ["func", "method", "procedure", "routine"]
+    "class": ["type", "struct", "object", "interface"]
+    "variable": ["var", "field", "property", "attribute"]
+    "constant": ["const", "final", "static", "readonly"]
+    "import": ["include", "require", "use", "from"]
+    "export": ["module", "public", "expose"]
+    "async": ["asynchronous", "await", "promise"]
+    "sync": ["synchronous", "blocking"]
+    "error": ["exception", "fault", "failure", "bug"]
+    "test": ["spec", "unittest", "check", "verify"]
+    "config": ["configuration", "settings", "options", "params"]
+    "util": ["utility", "helper", "tool", "common"]
+    "lib": ["library", "module", "package", "framework"]
+    "api": ["interface", "endpoint", "service", "rest"]
+    "db": ["database", "storage", "persistence", "data"]
+    "ui": ["interface", "frontend", "view", "component"]
+    "backend": ["server", "service", "api", "core"]
+    "frontend": ["client", "ui", "view", "interface"]
+
+# ==================== 性能监控配置 ====================
+monitoring:
+  # 性能指标
+  metrics:
+    enabled: true
+    collection_interval: 60  # 1分钟
+    retention_days: 30
+    
+  # 健康检查
+  health_check:
+    enabled: true
+    endpoint: "/health"
+    interval: 30  # 30秒
+    
+  # 统计信息
+  statistics:
+    enabled: true
+    track_queries: true
+    track_performance: true
+    track_errors: true
+
+# ==================== 安全配置 ====================
+security:
+  # 输入验证
+  input_validation:
+    max_query_length: 1000
+    allowed_characters: "alphanumeric_plus_common_symbols"
+    sanitize_input: true
+    
+  # 文件访问控制
+  file_access:
+    restrict_to_project: true
+    allowed_extensions: [".py", ".js", ".ts", ".java", ".cpp", ".c", ".go", ".rs", ".php", ".rb", ".swift", ".kt", ".scala", ".html", ".css", ".md", ".txt", ".json", ".yaml", ".xml"]
+    blocked_paths: ["/etc", "/var", "/usr", "/sys", "/proc", "/dev", "/tmp"]
+    
+  # 资源限制
+  resource_limits:
+    max_memory_usage: "500MB"
+    max_cpu_usage: 80  # 百分比
+    max_file_size: "10MB"
+    max_search_time: 30  # 秒
+
+# ==================== API服务器配置 ====================
+api:
+  # 服务器配置
+  server:
+    host: "127.0.0.1"
+    port: 5000
+    debug: false
+    
+  # 备用端口配置
+  ports:
+    api_server: 5002
+    web_server: 5000
+    mcp_server: 3000
+    dev_server: 8080
+    
+  # 超时配置
+  timeouts:
+    request_timeout: 30
+    connection_timeout: 5
+    read_timeout: 30
+    write_timeout: 30
+    
+  # 请求限制
+  limits:
+    max_request_size: "10MB"
+    max_query_length: 1000
+    rate_limit: 100  # 每分钟请求数
+
+# ==================== Web服务配置 ====================
+web:
+  # 服务器配置
+  server:
+    host: "localhost"
+    port: 5000
+    debug: false
+    
+  # 静态文件配置
+  static:
+    enabled: true
+    path: "/static"
+    cache_timeout: 3600
+    
+  # 模板配置
+  templates:
+    auto_reload: false
+    cache_size: 100
+
+# ==================== MCP服务器配置 ====================
+mcp:
+  # 默认配置
+  default_config_path: ".codelens/config.yml"
+  
+  # 服务器配置
+  server:
+    host: "127.0.0.1"
+    port: 3000
+    
+  # 预热配置
+  warmup:
+    enabled: true
+    query: "__warmup__"
+    limit: 1
+    
+  # 超时配置
+  timeouts:
+    startup_timeout: 5
+    request_timeout: 30
+
+# ==================== 搜索默认值配置 ====================
+search_defaults:
+  # 默认限制
+  limits:
+    default_limit: 15
+    max_results: 100
+    demo_limit: 3
+    api_limit: 10
+    batch_limit: 5
+    
+  # 搜索模式
+  modes:
+    default: "hybrid"
+    fallback: "keyword"
+    
+  # 性能配置
+  performance:
+    max_depth: 0
+    batch_size: 1000
+    parallel_threads: 4
+
+# ==================== 测试配置 ====================
+testing:
+  # 测试数据库
+  database:
+    test_db: "test.db"
+    temp_db_prefix: "temp_test_"
+    
+  # 测试数据
+  data:
+    test_data_path: "tests/data"
+    demo_repo_path: "examples/demo_repo"
+    
+  # 测试限制
+  limits:
+    test_timeout: 30
+    max_test_files: 1000
+
+# ==================== 开发配置 ====================
+development:
+  # 调试模式
+  debug: false
+  verbose_logging: false
+  
+  # 开发工具
+  hot_reload: false
+  auto_restart: false
+  
+  # 开发服务器
+  dev_server:
+    host: "localhost"
+    port: 8080
+    auto_reload: true

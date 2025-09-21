@@ -104,8 +104,18 @@ CodeLens是一个专门为**AI编辑器**设计的智能代码搜索引擎，基
 │   ├── tools/             # 工具和演示
 │   │   └── demo.py                  # 演示程序
 │   └── config/            # 配置文件
-│       ├── config.yaml              # 主配置文件
-│       └── mcp_config.yaml          # MCP配置文件
+│       ├── config.yaml               # 基础配置文件
+│       ├── environments/            # 环境配置
+│       │   ├── development.yaml     # 开发环境配置
+│       │   └── production.yaml      # 生产环境配置
+│       ├── services/                # 服务配置
+│       │   ├── api.yaml             # API服务配置
+│       │   └── mcp.yaml             # MCP服务配置
+│       ├── search/                  # 搜索配置
+│       │   ├── engine.yaml          # 搜索引擎配置
+│       │   └── strategies.yaml      # 搜索策略配置
+│       └── data/                    # 数据配置
+│           └── keywords.yaml        # 关键词配置
 ├── examples/              # 示例代码
 │   ├── api_client_example.py        # API客户端示例
 │   ├── mcp_client_example.py        # MCP客户端示例

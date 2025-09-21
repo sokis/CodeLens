@@ -46,7 +46,8 @@ class EnhancedSearchEngine(SemanticSearchEngine):
         self.main_config = self._load_main_config(config_path)
         
         # 加载搜索配置
-        enhanced_config_path = self.main_config.get('search', {}).get('enhanced_search_config', 'config/search_config.yaml')
+        # 获取增强搜索配置路径，优先使用新的统一配置
+        enhanced_config_path = self.main_config.get('search', {}).get('enhanced_search_config', 'config.yaml')
         self.search_config = self._load_search_config(enhanced_config_path)
         
         # 搜索权重配置

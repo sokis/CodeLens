@@ -76,8 +76,8 @@ check_dependencies() {
 
 # 检查配置文件
 check_config() {
-    if [ ! -f "mcp_config.yaml" ]; then
-        log_error "配置文件 mcp_config.yaml 不存在"
+    if [ ! -f "config.yaml" ]; then
+    log_error "配置文件 config.yaml 不存在"
         exit 1
     fi
     
@@ -86,7 +86,7 @@ check_config() {
 
 # 检查数据库
 check_database() {
-    if [ ! -f "search.db" ]; then
+    if [ ! -f ".codelens/search.db" ]; then
         log_warning "数据库文件不存在，请先运行索引器"
         log_info "运行: python3 indexer.py"
     else
@@ -97,13 +97,13 @@ check_database() {
 # 启动服务器
 start_server() {
     log_info "启动MCP代码搜索服务器..."
-    log_info "配置文件: mcp_config.yaml"
+    log_info "配置文件: config.yaml"
     log_info "按 Ctrl+C 停止服务器"
     echo
     
     # 设置环境变量
     export PYTHONPATH="$SCRIPT_DIR:$PYTHONPATH"
-    export MCP_CONFIG_PATH="$SCRIPT_DIR/mcp_config.yaml"
+    export MCP_CONFIG_PATH="$SCRIPT_DIR/config.yaml"
     
     # 启动服务器
     ${PYTHON_CMD} src/mcp/fastmcp_server.py

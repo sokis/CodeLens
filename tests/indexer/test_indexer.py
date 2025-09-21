@@ -23,7 +23,19 @@ class TestCodeIndexer(unittest.TestCase):
         self.temp_dir = tempfile.mkdtemp()
         self.db_path = os.path.join(self.temp_dir, 'test.db')
         self.db = CodeDatabase(self.db_path)
-        self.indexer = CodeIndexer(self.db)
+        
+        # 创建临时配置文件
+        self.config_path = os.path.join(self.temp_dir, 'config.yaml')
+        config_content = {
+            'database': {'file': self.db_path},
+            'search': {'max_results': 100},
+            'indexing': {'batch_size': 100}
+        }
+        import yaml
+        with open(self.config_path, 'w') as f:
+            yaml.dump(config_content, f)
+            
+        self.indexer = CodeIndexer(self.config_path)
         
         # 创建测试代码目录
         self.test_code_dir = os.path.join(self.temp_dir, 'test_code')

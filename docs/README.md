@@ -102,7 +102,7 @@ local-code/
 repo_path: "/path/to/your/project"
 
 # 数据库文件
-db_file: "search.db"
+db_file: ".codelens/search.db"
 
 # 支持的编程语言
 languages: ["python", "javascript", "java", "go"]
@@ -273,7 +273,7 @@ aider --search-results results.json
 - name: Update Code Index
   run: |
     python indexer.py --incremental
-    git add search.db
+    git add .codelens/search.db
     git commit -m "Update code index"
 ```
 

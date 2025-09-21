@@ -124,9 +124,9 @@ mkdir -p .trae
    - 检查服务器日志
 
 3. **搜索无结果**
-   - 确保数据库文件 `search.db` 存在
+   - 确保数据库文件 `.codelens/search.db` 存在
    - 运行索引器：`python3 indexer.py`
-   - 检查配置文件 `mcp_config.yaml`
+   - 检查配置文件 `config.yaml`
 
 ### 调试步骤
 
@@ -150,7 +150,7 @@ mkdir -p .trae
 
 ### 自定义搜索参数
 
-您可以在 `mcp_config.yaml` 中调整搜索参数：
+您可以在 `config.yaml` 中调整搜索参数：
 
 ```yaml
 search:
@@ -196,7 +196,7 @@ search:
 
 3. **备份配置文件**：
    - 将 `.trae/mcp.json` 加入版本控制
-   - 定期备份 `mcp_config.yaml`
+   - 定期备份 `config.yaml`
 
 4. **安全考虑**：
    - 限制文件访问权限

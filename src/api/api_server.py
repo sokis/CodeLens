@@ -34,7 +34,7 @@ class CodeSearchAPIServer:
         """
         self.config = self._load_config(config_path)
         self.search_engine = SemanticSearchEngine(config_path)
-        self.db = CodeDatabase(self.config.get('database', {}).get('file', 'search.db'))
+        self.db = CodeDatabase(self.config.get('database', {}).get('file', '.codelens/search.db'))
         
         # 创建Flask应用
         self.app = Flask(__name__)
@@ -59,7 +59,7 @@ class CodeSearchAPIServer:
         except FileNotFoundError:
             logger.warning(f"配置文件 {config_path} 不存在，使用默认配置")
             return {
-                'database': {'file': 'search.db'},
+                'database': {'file': '.codelens/search.db'},
                 'search': {'max_results': 10},
                 'repository': {'path': '.'}
             }
@@ -271,15 +271,23 @@ class CodeSearchAPIServer:
                 }
             })
     
-    def run(self, host: str = '127.0.0.1', port: int = 5002, debug: bool = False):
+    def run(self, host: str = None, port: int = None, debug: bool = None):
         """
         运行API服务器
         
         Args:
-            host: 服务器主机地址
-            port: 服务器端口
-            debug: 是否启用调试模式
+            host: 服务器主机地址，默认从配置文件读取
+            port: 服务器端口，默认从配置文件读取
+            debug: 是否启用调试模式，默认从配置文件读取
         """
+        # 从配置文件获取默认值
+        api_config = self.config.get('api', {})
+        server_config = api_config.get('server', {})
+        
+        host = host or server_config.get('host', '127.0.0.1')
+        port = port or api_config.get('ports', {}).get('api_server', 5002)
+        debug = debug if debug is not None else server_config.get('debug', False)
+        
         logger.info(f"启动代码搜索API服务器 http://{host}:{port}")
         self.app.run(host=host, port=port, debug=debug)
 
@@ -288,15 +296,22 @@ def main():
     import argparse
     
     parser = argparse.ArgumentParser(description='代码搜索API服务器')
-    parser.add_argument('--host', default='127.0.0.1', help='服务器主机地址')
-    parser.add_argument('--port', type=int, default=5002, help='服务器端口')
-    parser.add_argument('--debug', action='store_true', help='启用调试模式')
+    parser.add_argument('--host', help='服务器主机地址（覆盖配置文件）')
+    parser.add_argument('--port', type=int, help='服务器端口（覆盖配置文件）')
+    parser.add_argument('--debug', action='store_true', help='启用调试模式（覆盖配置文件）')
     parser.add_argument('--config', default='config.yaml', help='配置文件路径')
     
     args = parser.parse_args()
     
+    # 创建API服务器实例
     server = CodeSearchAPIServer(args.config)
-    server.run(host=args.host, port=args.port, debug=args.debug)
+    
+    # 运行服务器，命令行参数会覆盖配置文件
+    server.run(
+        host=args.host,
+        port=args.port,
+        debug=args.debug if args.debug else None
+    )
 
 if __name__ == "__main__":
     main()

@@ -134,7 +134,7 @@ Temporary Items
 *.db
 *.sqlite
 *.sqlite3
-search.db
+.codelens/search.db
 temp/
 .benchmarks/
 ai_editor_mcp.log

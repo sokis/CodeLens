@@ -35,10 +35,10 @@ uvx 是 uv 工具链的一部分，专门用于执行 Python 应用程序：
 
 ```bash
 # 使用最新版本
-uvx --from intelligent-codelens codelens-mcp --config config/mcp_config.yaml
+uvx --from intelligent-codelens==1.0.6 codelens-mcp --config config.yaml
 
 # 使用特定版本（推荐 1.0.6 或更高版本）
-uvx --from intelligent-codelens==1.0.6 codelens-mcp --config config/mcp_config.yaml
+uvx --from intelligent-codelens==1.0.6 codelens-mcp --config config.yaml
 ```
 
 ### 方法 2：在 TRAE AI 中配置 MCP
@@ -57,7 +57,7 @@ uvx --from intelligent-codelens==1.0.6 codelens-mcp --config config/mcp_config.y
         "intelligent-codelens==1.0.6",
         "codelens-mcp",
         "--config",
-        "/path/to/your/config/mcp_config.yaml"
+        "/path/to/your/config.yaml"
       ],
       "env": {
         "PYTHONPATH": "/path/to/your/project"
@@ -81,7 +81,7 @@ uvx --from intelligent-codelens==1.0.6 codelens-mcp --config config/mcp_config.y
         "intelligent-codelens==1.0.6", 
         "codelens-mcp",
         "--config",
-        "config/mcp_config.yaml"
+        "config.yaml"
       ],
       "cwd": "/Users/your-username/your-project-path",
       "env": {
@@ -101,7 +101,7 @@ uvx --from intelligent-codelens==1.0.6 codelens-mcp --config config/mcp_config.y
 uvx --from intelligent-codelens==1.0.6 codelens-mcp --help
 
 # 测试配置文件加载
-uvx --from intelligent-codelens==1.0.6 codelens-mcp --config config/mcp_config.yaml
+uvx --from intelligent-codelens==1.0.6 codelens-mcp --config config.yaml
 ```
 
 ### 2. 检查版本信息
@@ -143,7 +143,7 @@ uvx --python 3.11 --from intelligent-codelens==1.0.6 codelens-mcp
 
 ```bash
 export CODELENS_CONFIG_PATH="/path/to/config"
-uvx --from intelligent-codelens==1.0.6 codelens-mcp --config $CODELENS_CONFIG_PATH/mcp_config.yaml
+uvx --from intelligent-codelens==1.0.6 codelens-mcp --config $CODELENS_CONFIG_PATH/services/mcp.yaml
 ```
 
 ### 版本固定
@@ -172,10 +172,10 @@ uvx --from intelligent-codelens==1.0.6 codelens-mcp --config $CODELENS_CONFIG_PA
 2. **配置文件未找到**：
    ```bash
    # 检查配置文件路径
-   ls -la config/mcp_config.yaml
+   ls -la config.yaml
    
    # 使用绝对路径
-   uvx --from intelligent-codelens==1.0.6 codelens-mcp --config /absolute/path/to/config/mcp_config.yaml
+   uvx --from intelligent-codelens==1.0.6 codelens-mcp --config /absolute/path/to/config.yaml
    ```
 
 3. **依赖安装缓慢**：
@@ -202,7 +202,7 @@ uvx --from intelligent-codelens==1.0.6 codelens-mcp --config $CODELENS_CONFIG_PA
 
 ```bash
 # 使用详细模式
-uvx --verbose --from intelligent-codelens==1.0.6 codelens-mcp --config config/mcp_config.yaml
+uvx --verbose --from intelligent-codelens==1.0.6 codelens-mcp --config config.yaml
 
 # 或设置环境变量
 export UV_VERBOSE=1

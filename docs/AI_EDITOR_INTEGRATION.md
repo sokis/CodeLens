@@ -74,7 +74,7 @@ python src/mcp/fastmcp_server.py --version
 
 ### 3. 基础配置
 
-编辑 `config/mcp_config.yaml`：
+编辑 `config.yaml`：
 
 ```yaml
 # AI编辑器优化配置 - 专为Trae AI、Claude、Cursor等优化
@@ -85,7 +85,7 @@ server:
 
 # 数据库配置 - AI编辑器优化
 database:
-  file: "search.db"  # 统一使用的代码搜索数据库
+  file: ".codelens/search.db"  # 统一使用的代码搜索数据库
   backup_interval: 3600      # 1小时备份间隔
   index_optimization: true   # 启用索引优化
 
@@ -411,7 +411,7 @@ asyncio.run(test())
 # 检查数据库状态
 python -c "
 from src.core.database import CodeDatabase
-db = CodeDatabase('search.db')
+db = CodeDatabase('.codelens/search.db')
 stats = db.get_stats()
 print(f'📊 数据库统计: {stats}')
 "
@@ -527,7 +527,7 @@ python src/core/indexer.py --rebuild
 # 清理缓存
 python -c "
 from src.core.database import CodeDatabase
-db = CodeDatabase('search.db')
+db = CodeDatabase('.codelens/search.db')
 db.clear_cache()
 print('✅ 缓存已清理')
 "
@@ -535,7 +535,7 @@ print('✅ 缓存已清理')
 # 检查数据库完整性
 python -c "
 from src.core.database import CodeDatabase
-db = CodeDatabase('search.db')
+db = CodeDatabase('.codelens/search.db')
 db.vacuum()
 print('✅ 数据库已优化')
 "

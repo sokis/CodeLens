@@ -31,7 +31,9 @@ class CodeIndexer:
         """
         self.config = self._load_config(config_path)
         self.parser = TreeSitterParser(config_path)
-        self.db = CodeDatabase(self.config['db_file'])
+        # 使用database配置中的file字段
+        db_file = self.config.get('database', {}).get('file', '.codelens/search.db')
+        self.db = CodeDatabase(db_file)
         
         # 统计信息
         self.stats = {
