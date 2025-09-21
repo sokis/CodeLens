@@ -14,9 +14,9 @@ try:
 except ImportError:
     # 如果语义搜索模块不存在，使用占位符
     class SemanticSearchEngine:
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args, **kwargs) -> None:
             pass
-        def search(self, *args, **kwargs):
+        def search(self, *args, **kwargs) -> list:
             return []
 
 try:
@@ -24,7 +24,7 @@ try:
 except ImportError:
     # 如果数据库模块不存在，使用占位符
     class CodeDatabase:
-        def __init__(self, *args, **kwargs):
+        def __init__(self, *args, **kwargs) -> None:
             pass
 
 class EnhancedSearchEngine(SemanticSearchEngine):
@@ -33,7 +33,7 @@ class EnhancedSearchEngine(SemanticSearchEngine):
     提供通用的代码搜索能力，支持多种搜索策略和权重配置
     """
     
-    def __init__(self, config_path: str = "config/config.yaml"):
+    def __init__(self, config_path: str = "config/config.yaml") -> None:
         """
         初始化增强搜索引擎
         
@@ -187,7 +187,7 @@ class EnhancedSearchEngine(SemanticSearchEngine):
             'keyword_patterns': self.keyword_patterns.copy()
         }
     
-    def _init_search_enhancements(self):
+    def _init_search_enhancements(self) -> None:
         """
         初始化搜索增强功能
         """
@@ -833,7 +833,7 @@ class EnhancedSearchEngine(SemanticSearchEngine):
         return score
 
 
-def test_enhanced_search():
+def test_enhanced_search() -> None:
     """
     测试增强搜索引擎功能
     """
@@ -868,7 +868,7 @@ def test_enhanced_search():
         print(f"测试失败: {e}")
 
 
-def main():
+def main() -> None:
     """
     主函数
     """

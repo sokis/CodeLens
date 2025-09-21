@@ -487,28 +487,43 @@ def start_web_service(config: Dict[str, Any]) -> Optional[subprocess.Popen]:
     Returns:
         Web 服务进程对象，如果启动失败则返回 None
     """
-    web_config = config.get('web_service', {})
+    # 统一使用 web.service 配置结构，与 web.py 保持一致
+    web_config = config.get('web', {}).get('service', {})
     
     if not web_config.get('enabled', False):
         logger.info("📱 [Web-Service] Web 服务未启用")
         return None
     
     try:
-        # 获取 web.py 的路径
-        current_dir = os.getcwd()
+        # 获取当前脚本所在目录
+        current_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        
+        # 验证Web脚本存在
         web_script_path = os.path.join(current_dir, 'src', 'api', 'web.py')
         
         if not os.path.exists(web_script_path):
             logger.error(f"❌ [Web-Service] 找不到 web.py 文件: {web_script_path}")
             return None
         
+        # 验证配置文件存在
+        config_path = os.path.join(current_dir, '.codelens', 'config.yml')
+        if not os.path.exists(config_path):
+            logger.warning(f"⚠️ [Web-Service] 配置文件不存在，Web服务将使用默认配置: {config_path}")
+        
         # 构建启动命令
         host = web_config.get('host', '127.0.0.1')
         port = web_config.get('port', 5000)
         debug = web_config.get('debug', False)
         
-        # 获取当前配置文件路径
-        config_path = os.path.join(current_dir, '.codelens', 'config.yml')
+        # 验证端口可用性
+        import socket
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        result = sock.connect_ex((host, port))
+        sock.close()
+        
+        if result == 0:
+            logger.error(f"❌ [Web-Service] 端口 {port} 已被占用")
+            return None
         
         cmd = [
             sys.executable,  # 使用当前 Python 解释器

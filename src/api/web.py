@@ -5,6 +5,7 @@ Web 搜索服务
 基于 Flask 的代码搜索 Web 界面和 API
 """
 
+import secrets
 import os
 import json
 import sys
@@ -46,17 +47,18 @@ import yaml
 class CodeSearchWebApp:
     """代码搜索 Web 应用"""
     
-    def __init__(self, config_path: str = ".codelens/config.yml"):
+    def __init__(self, config_path: str = ".codelens/config.yml") -> None:
         """
         初始化 Web 应用
         
         Args:
             config_path: 配置文件路径，默认使用统一的配置文件 .codelens/config.yml
         """
-        # 使用公共配置加载函数，如果不可用则使用本地实现
-        if load_ai_editor_config is not None:
+        # 使用统一的配置加载函数
+        if load_ai_editor_config:
             self.config = load_ai_editor_config(config_path)
         else:
+            # 备用实现（如果导入失败）
             self.config = self._load_ai_editor_config(config_path)
             
         self.search_engine = SemanticSearchEngine(config_path)
@@ -69,9 +71,20 @@ class CodeSearchWebApp:
             
         self.db = CodeDatabase(db_file)
         
+        # 获取调试模式配置
+        debug = self.config.get('web', {}).get('service', {}).get('debug', False)
+        
         # 创建 Flask 应用
         self.app = Flask(__name__)
-        self.app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'dev-key-only-not-for-production')  # 生产环境必须设置FLASK_SECRET_KEY环境变量
+        # 安全配置：使用环境变量或生成随机密钥
+        secret_key = os.environ.get('FLASK_SECRET_KEY')
+        if not secret_key:
+            # 生产环境警告
+            if not debug:
+                print("⚠️ 警告：生产环境未设置FLASK_SECRET_KEY环境变量，使用随机生成的密钥")
+            secret_key = secrets.token_hex(32)  # 生成64字符的随机密钥
+        
+        self.app.secret_key = secret_key
         
         # 注册路由
         self._register_routes()
@@ -209,12 +222,16 @@ class CodeSearchWebApp:
     
     def _get_database_path(self) -> str:
         """
-        获取数据库文件路径，支持新旧配置格式并基于工作目录
-        与 MCP 服务器使用相同的数据库路径策略
+        获取数据库文件路径，使用统一的配置工具函数
         
         Returns:
             数据库文件路径
         """
+        # 使用统一的配置工具函数
+        if get_database_path:
+            return get_database_path(self.config)
+        
+        # 备用实现（如果导入失败）
         # 支持旧格式的 db_file 字段
         if 'db_file' in self.config:
             db_file = self.config['db_file']
@@ -237,7 +254,7 @@ class CodeSearchWebApp:
         
         return db_file
     
-    def _register_routes(self):
+    def _register_routes(self) -> None:
         """注册 Flask 路由"""
         
         @self.app.route('/')
@@ -811,7 +828,7 @@ class CodeSearchWebApp:
 </html>
         '''
     
-    def run(self, host: str = None, port: int = None, debug: bool = None):
+    def run(self, host: str = None, port: int = None, debug: bool = None) -> None:
         """
         启动Web服务器
         
@@ -820,13 +837,12 @@ class CodeSearchWebApp:
             port: 端口号，默认从配置文件读取
             debug: 调试模式，默认从配置文件读取
         """
-        # 使用统一配置文件的 web 配置
-        web_config = self.config.get('web', {})
-        server_config = web_config.get('server', {})
+        # 使用统一配置文件的 web.service 配置结构，与 fastmcp_server.py 保持一致
+        web_config = self.config.get('web', {}).get('service', {})
         
-        host = host or server_config.get('host', 'localhost')
-        port = port or server_config.get('port', 5000)
-        debug = debug if debug is not None else server_config.get('debug', False)
+        host = host or web_config.get('host', 'localhost')
+        port = port or web_config.get('port', 5000)
+        debug = debug if debug is not None else web_config.get('debug', False)
         
         print(f"🚀 启动代码搜索服务...")
         print(f"📍 访问地址: http://{host}:{port}")
@@ -842,7 +858,7 @@ class CodeSearchWebApp:
         self.app.run(host=host, port=port, debug=debug)
 
 
-def main():
+def main() -> None:
     """主函数，启动 Web 应用"""
     import argparse
     

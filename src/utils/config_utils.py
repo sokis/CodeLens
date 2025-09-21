@@ -56,9 +56,42 @@ def load_ai_editor_config(config_path: str = ".codelens/config.yml") -> Dict[str
         return _get_fallback_config()
 
 
+def get_database_path(config: Dict[str, Any]) -> str:
+    """
+    获取数据库文件路径，支持新旧配置格式并基于工作目录
+    
+    Args:
+        config: 配置字典
+        
+    Returns:
+        数据库文件路径
+    """
+    # 支持新格式的 database.file 字段（推荐）
+    if 'database' in config and 'file' in config['database']:
+        db_file = config['database']['file']
+    # 支持 database.path 字段（向后兼容）
+    elif 'database' in config and 'path' in config['database']:
+        db_file = config['database']['path']
+    # 支持旧格式的 db_file 字段（向后兼容）
+    elif 'db_file' in config:
+        db_file = config['db_file']
+    else:
+        # 使用默认路径
+        db_file = '.codelens/search.db'
+    
+    # 基于当前工作目录解析相对路径
+    if not os.path.isabs(db_file):
+        db_file = os.path.join(os.getcwd(), db_file)
+    
+    # 确保目录存在
+    os.makedirs(os.path.dirname(db_file), exist_ok=True)
+    
+    return db_file
+
+
 def _process_search_directories(config_data: Dict[str, Any]) -> Dict[str, Any]:
     """
-    处理搜索目录配置，确保基于工作目录的绝对路径
+    处理搜索目录配置，确保基于工作目录
     
     Args:
         config_data: 配置数据字典
@@ -123,7 +156,7 @@ def _merge_ai_defaults(config_data: Dict[str, Any]) -> Dict[str, Any]:
 
 def _create_default_config(config_path: str) -> Dict[str, Any]:
     """
-    创建并保存默认配置文件
+    创建默认配置文件
     
     Args:
         config_path: 配置文件路径
@@ -140,9 +173,31 @@ def _create_default_config(config_path: str) -> Dict[str, Any]:
     # 生成基于工作目录的默认配置
     current_dir = os.getcwd()
     default_config = {
-        'database': {'file': '.codelens/search.db'},
-        'search': {'max_results': 20, 'default_limit': 15},
-        'repository': {'search_directories': [current_dir]},
+        'server': {
+            'ai_optimized': True,
+            'name': 'AI编辑器专用代码搜索服务器',
+            'version': '2.0.0'
+        },
+        'database': {
+            'file': '.codelens/search.db',
+            'timeout': 30
+        },
+        'search': {
+            'max_results': 20,
+            'default_limit': 15
+        },
+        'repository': {
+            'path': '.',
+            'search_directories': [current_dir]
+        },
+        'web': {
+            'service': {
+                'enabled': False,
+                'host': 'localhost',
+                'port': 5000,
+                'debug': False
+            }
+        },
         'ai_editor': {
             'response_timeout': 15,
             'max_context_lines': 50,
@@ -172,93 +227,58 @@ def _create_default_config(config_path: str) -> Dict[str, Any]:
 
 def _get_fallback_config() -> Dict[str, Any]:
     """
-    获取后备默认配置（当无法创建配置文件时使用）
+    获取备用配置（当所有配置加载都失败时使用）
     
     Returns:
-        后备配置字典
+        备用配置字典
     """
+    current_dir = os.getcwd()
     return {
+        'server': {
+            'ai_optimized': True,
+            'name': 'AI编辑器专用代码搜索服务器',
+            'version': '2.0.0'
+        },
         'database': {
-            'path': '.codelens/search.db'
+            'file': '.codelens/search.db',
+            'timeout': 30
         },
         'search': {
-            'model_name': 'sentence-transformers/all-MiniLM-L6-v2',
-            'max_results': 50,
-            'similarity_threshold': 0.3,
-            'cache_size': 1000
+            'max_results': 10,
+            'default_limit': 10
+        },
+        'repository': {
+            'path': '.',
+            'search_directories': [current_dir]
+        },
+        'web': {
+            'service': {
+                'enabled': False,
+                'host': 'localhost',
+                'port': 5000,
+                'debug': False
+            }
+        },
+        'ai_editor': {
+            'response_timeout': 15,
+            'max_context_lines': 50,
+            'include_docstrings': True,
+            'include_comments': True,
+            'syntax_highlighting': True,
+            'code_structure_analysis': True,
+            'auto_completion_hints': True
+        },
+        'performance': {
+            'parallel_processing': True,
+            'memory_optimization': True,
+            'index_preloading': True
         }
     }
 
 
-def get_database_path(config: Dict[str, Any]) -> str:
+def validate_config(config: Dict[str, Any]) -> bool:
     """
-    获取数据库文件路径，支持新旧配置格式并基于工作目录
-    
-    Args:
-        config: 配置字典
-        
-    Returns:
-        数据库文件路径
-    """
-    # 支持旧格式的 db_file 字段
-    if 'db_file' in config:
-        db_file = config['db_file']
-    # 支持新格式的 database.file 字段
-    elif 'database' in config and 'file' in config['database']:
-        db_file = config['database']['file']
-    # 支持 database.path 字段（向后兼容）
-    elif 'database' in config and 'path' in config['database']:
-        db_file = config['database']['path']
-    else:
-        # 使用默认路径
-        db_file = '.codelens/search.db'
-    
-    # 基于当前工作目录解析相对路径
-    if not os.path.isabs(db_file):
-        db_file = os.path.join(os.getcwd(), '.codelens', os.path.basename(db_file))
-    
-    # 确保目录存在
-    os.makedirs(os.path.dirname(db_file), exist_ok=True)
-    
-    return db_file
-
-
-def ensure_directory_exists(file_path: str) -> None:
-    """
-    确保文件路径的目录存在
-    
-    Args:
-        file_path: 文件路径
-    """
-    directory = os.path.dirname(file_path)
-    if directory and not os.path.exists(directory):
-        os.makedirs(directory, exist_ok=True)
-        logger.info(f"📁 已创建目录: {directory}")
-
-
-def resolve_path(path: str, base_dir: Optional[str] = None) -> str:
-    """
-    解析路径，将相对路径转换为绝对路径
-    
-    Args:
-        path: 要解析的路径
-        base_dir: 基准目录，默认为当前工作目录
-        
-    Returns:
-        解析后的绝对路径
-    """
-    if os.path.isabs(path):
-        return path
-    
-    if base_dir is None:
-        base_dir = os.getcwd()
-    
-    return os.path.join(base_dir, path)
-
-
-def validate_config_structure(config: Dict[str, Any]) -> bool:
-    """
-    验证配置文件结构的基本有效性
+    验证配置文件的有效性
     
     Args:
         config: 配置字典
@@ -266,34 +286,81 @@ def validate_config_structure(config: Dict[str, Any]) -> bool:
     Returns:
         配置是否有效
     """
-    required_sections = ['database', 'search']
+    required_keys = ['database', 'search', 'repository']
     
-    for section in required_sections:
-        if section not in config:
-            logger.warning(f"配置文件缺少必需的 '{section}' 部分")
+    for key in required_keys:
+        if key not in config:
+            logger.error(f"配置文件缺少必需的配置项: {key}")
             return False
+    
+    # 验证数据库配置
+    db_config = config.get('database', {})
+    if not db_config.get('file') and not db_config.get('path'):
+        logger.error("数据库配置缺少文件路径")
+        return False
+    
+    # 验证仓库配置
+    repo_config = config.get('repository', {})
+    if not repo_config.get('path'):
+        logger.error("仓库配置缺少路径")
+        return False
     
     return True
 
 
-def get_config_value(config: Dict[str, Any], key_path: str, default: Any = None) -> Any:
+def get_config_template() -> str:
     """
-    从配置字典中获取嵌套键值
+    获取配置文件模板
     
-    Args:
-        config: 配置字典
-        key_path: 键路径，使用点号分隔，如 'database.file'
-        default: 默认值
-        
     Returns:
-        配置值或默认值
+        配置文件模板字符串
     """
-    keys = key_path.split('.')
-    value = config
-    
-    try:
-        for key in keys:
-            value = value[key]
-        return value
-    except (KeyError, TypeError):
-        return default
+    return """# AI编辑器专用代码搜索配置文件
+
+# 服务器配置
+server:
+  ai_optimized: true
+  name: "AI编辑器专用代码搜索服务器"
+  version: "2.0.0"
+
+# 数据库配置
+database:
+  file: ".codelens/search.db"
+  timeout: 30
+
+# 搜索配置
+search:
+  max_results: 20
+  default_limit: 15
+
+# 仓库配置
+repository:
+  path: "."
+  search_directories:
+    - "src"
+    - "lib"
+
+# Web服务配置
+web:
+  service:
+    enabled: false
+    host: "localhost"
+    port: 5000
+    debug: false
+
+# AI编辑器优化配置
+ai_editor:
+  response_timeout: 15
+  max_context_lines: 50
+  include_docstrings: true
+  include_comments: true
+  syntax_highlighting: true
+  code_structure_analysis: true
+  auto_completion_hints: true
+
+# 性能配置
+performance:
+  parallel_processing: true
+  memory_optimization: true
+  index_preloading: true
+"""
