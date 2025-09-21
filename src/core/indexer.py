@@ -10,8 +10,13 @@ import time
 from pathlib import Path
 from typing import List, Dict, Any, Generator
 import yaml
-from tree_parser import TreeSitterParser
-from database import CodeDatabase
+
+try:
+    from .tree_parser import TreeSitterParser
+    from .database import CodeDatabase
+except ImportError:
+    from tree_parser import TreeSitterParser
+    from database import CodeDatabase
 
 
 class CodeIndexer:

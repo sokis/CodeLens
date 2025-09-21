@@ -128,7 +128,7 @@ Response:
 
 ## 🔧 配置说明
 
-API服务的配置通过 `src/config/config.yaml` 管理：
+API服务的配置通过 `config/config.yaml` 管理：
 
 ```yaml
 api:

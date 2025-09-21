@@ -7,10 +7,21 @@ Web 搜索服务
 
 import os
 import json
+import sys
+from pathlib import Path
 import time
 from flask import Flask, request, jsonify, render_template_string, send_from_directory
-from semantic_search import SemanticSearchEngine
-from database import CodeDatabase
+
+# 添加核心模块路径
+sys.path.insert(0, str(Path(__file__).parent.parent / "core"))
+
+try:
+    from ..core.semantic_search import SemanticSearchEngine
+    from ..core.database import CodeDatabase
+except ImportError:
+    from semantic_search import SemanticSearchEngine
+    from database import CodeDatabase
+
 import yaml
 
 
@@ -644,7 +655,7 @@ class CodeSearchWebApp:
 
 
 def main():
-    """主函数，用于命令行启动"""
+    """主函数"""
     import argparse
     
     parser = argparse.ArgumentParser(description="代码搜索 Web 服务")
@@ -659,6 +670,13 @@ def main():
     app = CodeSearchWebApp(args.config)
     app.run(host=args.host, port=args.port, debug=args.debug)
 
+
+# 创建全局app实例供导入使用（使用默认配置避免文件依赖）
+try:
+    app = CodeSearchWebApp()
+except Exception:
+    # 如果配置文件不存在，创建一个最小化的app实例
+    app = None
 
 if __name__ == "__main__":
     main()

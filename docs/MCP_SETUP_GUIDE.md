@@ -16,7 +16,7 @@
 
 #### 修改搜索目录
 
-编辑 `src/config/mcp_config.yaml` 文件：
+编辑 `config/mcp_config.yaml` 文件：
 
 ```yaml
 repository:
@@ -60,7 +60,7 @@ python src/mcp/mcp_server.py
 
 搜索目录主要在以下位置配置：
 
-1. **主配置文件**：`src/config/mcp_config.yaml`
+1. **主配置文件**：`config/mcp_config.yaml`
    ```yaml
    repository:
      path: "."  # 修改为目标目录

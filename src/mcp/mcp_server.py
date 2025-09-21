@@ -16,12 +16,16 @@ from typing import Any, Dict, List, Optional, Sequence
 import yaml
 
 # 导入本地模块
-# 添加核心模块路径到系统路径
+# 添加核心模块路径
 core_path = Path(__file__).parent.parent / "core"
 sys.path.insert(0, str(core_path))
 
-from semantic_search import SemanticSearchEngine
-from database import CodeDatabase
+try:
+    from ..core.semantic_search import SemanticSearchEngine
+    from ..core.database import CodeDatabase
+except ImportError:
+    from semantic_search import SemanticSearchEngine
+    from database import CodeDatabase
 
 # 配置日志
 logging.basicConfig(level=logging.INFO)

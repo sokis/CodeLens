@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-MCP代码搜索服务器 - 安装配置文件
+CodeLens - 智能代码搜索引擎安装配置文件
 """
 
 import os
@@ -71,24 +71,24 @@ all_requirements = dev_requirements + docs_requirements
 
 setup(
     # 基本信息
-    name="mcp-code-search",
+    name="codelens",
     version=get_version(),
-    description="基于MCP协议的智能代码搜索服务器",
+    description="智能代码搜索引擎，支持语义搜索和代码分析",
     long_description=get_long_description(),
     long_description_content_type="text/markdown",
     
     # 作者信息
-    author="Local Code Search Team",
-    author_email="support@localcodesearch.com",
-    maintainer="Local Code Search Team",
-    maintainer_email="support@localcodesearch.com",
+    author="CodeLens Team",
+    author_email="support@codelens.dev",
+    maintainer="CodeLens Team",
+    maintainer_email="support@codelens.dev",
     
     # 项目链接
-    url="https://github.com/your-org/local-code-search",
+    url="https://github.com/your-org/CodeLens",
     project_urls={
-        "Bug Reports": "https://github.com/your-org/local-code-search/issues",
-        "Source": "https://github.com/your-org/local-code-search",
-        "Documentation": "https://local-code-search.readthedocs.io/",
+        "Bug Reports": "https://github.com/your-org/CodeLens/issues",
+        "Source": "https://github.com/your-org/CodeLens",
+        "Documentation": "https://codelens.readthedocs.io/",
     },
     
     # 许可证和分类
@@ -111,7 +111,7 @@ setup(
     ],
     
     # 关键词
-    keywords="mcp code search semantic nlp ai development tools",
+    keywords="codelens code search semantic ai development tools analysis",
     
     # 包配置
     packages=find_packages(where="src"),
@@ -135,9 +135,9 @@ setup(
     # 入口点
     entry_points={
         "console_scripts": [
-            "mcp-code-search=src.mcp.mcp_server:main",
-            "mcp-code-search-api=src.api.web:main",
-            "mcp-code-search-setup=scripts.setup_mcp:main",
+            "codelens-mcp=mcp.mcp_server:main",
+            "codelens-api=api.web:main",
+            "codelens-setup=scripts.setup_mcp:main",
         ],
     },
     

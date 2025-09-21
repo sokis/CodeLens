@@ -1,4 +1,4 @@
-# 配置文件 (src/config/)
+# 配置文件 (config/)
 
 本目录包含项目的所有配置文件，用于管理不同组件的设置和参数。
 
@@ -89,7 +89,7 @@ tools:
 import yaml
 from pathlib import Path
 
-def load_config(config_file="src/config/config.yaml"):
+def load_config(config_file="config/config.yaml"):
     """加载配置文件"""
     with open(config_file, 'r', encoding='utf-8') as f:
         return yaml.safe_load(f)
@@ -145,8 +145,8 @@ def validate_config(config):
 ### 配置文件权限
 ```bash
 # 设置适当的文件权限
-chmod 600 src/config/config.yaml
-chmod 600 src/config/mcp_config.yaml
+chmod 600 config/config.yaml
+chmod 600 config/mcp_config.yaml
 ```
 
 ## 🧪 测试配置
@@ -177,13 +177,13 @@ from src.config.config_loader import load_config, validate_config
 
 def test_config_loading():
     """测试配置加载"""
-    config = load_config("src/config/test_config.yaml")
+    config = load_config("config/test_config.yaml")
     assert config is not None
     assert 'database' in config
 
 def test_config_validation():
     """测试配置验证"""
-    config = load_config("src/config/config.yaml")
+    config = load_config("config/config.yaml")
     assert validate_config(config) == True
 ```
 

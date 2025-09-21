@@ -7,6 +7,9 @@ include LICENSE
 include requirements.txt
 include requirements-dev.txt
 
+# 包含版本文件
+include src/_version.py
+
 # 包含配置文件
 recursive-include src/config *.yaml *.yml *.json
 recursive-include examples *.py *.yaml *.yml *.json *.md
@@ -16,6 +19,9 @@ recursive-include docs *.md *.rst *.txt *.yaml *.yml
 
 # 包含脚本
 recursive-include scripts *.sh *.py
+
+# 包含源代码中的数据文件
+recursive-include src *.yaml *.yml *.json *.md *.txt
 
 # 包含测试文件（可选）
 recursive-include test *.py
@@ -28,6 +34,8 @@ global-exclude *.pyd
 global-exclude __pycache__
 global-exclude .git*
 global-exclude .DS_Store
+global-exclude *.db
+global-exclude *.log
 global-exclude *.so
 global-exclude *.dylib
 global-exclude *.dll

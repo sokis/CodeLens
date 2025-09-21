@@ -1,5 +1,5 @@
 # MCP 配置示例文件
-# 复制相应的配置到 src/config/mcp_config.yaml 中使用
+# 复制相应的配置到 config/mcp_config.yaml 中使用
 
 # ============================================
 # 示例1: 个人开发环境配置
@@ -237,7 +237,7 @@ usage_instructions: |
   1. 选择适合你使用场景的配置示例
   2. 复制相应的配置内容
   3. 修改路径为你的实际项目路径
-  4. 粘贴到 src/config/mcp_config.yaml 文件中
+  4. 粘贴到 config/mcp_config.yaml 文件中
   5. 根据需要调整其他参数
   6. 重启MCP服务器使配置生效
 

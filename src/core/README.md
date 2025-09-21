@@ -18,8 +18,8 @@
 - **动态配置**: 支持运行时更新搜索权重和策略
 
 #### 配置文件
-- 主配置: `src/config/config.yaml`
-- 搜索配置: `src/config/search_config.yaml`
+- 主配置: `config/config.yaml`
+- 搜索配置: `config/search_config.yaml`
 
 #### 使用示例
 ```python
@@ -197,7 +197,7 @@ results = semantic.search_similar(query_vector, top_k=10)
 
 ## ⚙️ 配置说明
 
-核心模块的配置通过 `src/config/config.yaml` 文件管理：
+核心模块的配置通过 `config/config.yaml` 文件管理：
 
 ```yaml
 database:

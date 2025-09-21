@@ -9,12 +9,12 @@ __version__ = "1.0.0"
 __version_info__ = (1, 0, 0)
 
 # 项目信息
-__title__ = "MCP代码搜索服务器"
-__description__ = "基于MCP协议的智能代码搜索服务器"
-__author__ = "Local Code Search Team"
-__author_email__ = "support@localcodesearch.com"
+__title__ = "CodeLens"
+__description__ = "智能代码搜索引擎，支持语义搜索和代码分析"
+__author__ = "CodeLens Team"
+__author_email__ = "support@codelens.dev"
 __license__ = "MIT"
-__url__ = "https://github.com/your-org/local-code-search"
+__url__ = "https://github.com/your-org/CodeLens"
 
 # 构建信息
 __build__ = "stable"

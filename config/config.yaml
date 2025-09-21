@@ -13,4 +13,4 @@ search:
   cache_size: 1000
   
   # 引用增强搜索配置
-  enhanced_search_config: "src/config/search_config.yaml"
+  enhanced_search_config: "config/search_config.yaml"

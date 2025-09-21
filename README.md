@@ -1,9 +1,26 @@
-# MCP代码搜索服务器 🔍
+# 🔍 CodeLens - 智能代码搜索引擎
 
-[![Python Version](https://img.shields.io/badge/python-3.8%2B-blue.svg)](https://python.org)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://python.org)
+[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![MCP](https://img.shields.io/badge/MCP-Compatible-orange.svg)](https://modelcontextprotocol.io)
+[![Trae](https://img.shields.io/badge/Trae-Supported-purple.svg)](https://trae.ai)
+[![Claude](https://img.shields.io/badge/Claude-Compatible-blue.svg)](https://claude.ai)
+[![Cursor](https://img.shields.io/badge/Cursor-Compatible-green.svg)](https://cursor.sh)
 
-一个高性能的本地代码搜索服务器，基于 Model Context Protocol (MCP) 构建，支持语义搜索、语法分析和智能代码理解。
+> 🚀 **专为AI编辑器设计的智能代码搜索引擎** - 为Trae、Claude、Cursor等AI编程助手提供强大的代码理解和搜索能力
+
+## ✨ 项目简介
+
+CodeLens是一个专门为**AI编辑器**设计的智能代码搜索引擎，基于**MCP协议**提供语义搜索能力。它能够：
+
+- 🤖 **AI编辑器集成** - 完美支持Trae、Claude、Cursor等主流AI编程工具
+- 🧠 **智能理解代码语义** - 支持中英文自然语言查询，理解代码意图
+- ⚡ **毫秒级搜索响应** - 基于向量数据库的高效检索，提升AI编程体验
+- 🔧 **多语言代码支持** - Python、JavaScript、Java、C++等主流编程语言
+- 🎯 **精准匹配算法** - 结合语义相似度和代码结构分析
+- 🛡️ **本地部署安全** - 代码不离开本地环境，保护隐私和安全
+
+一个高性能的智能代码搜索引擎，基于 Model Context Protocol (MCP) 构建，支持语义搜索、语法分析和智能代码理解。
 
 ## ✨ 核心特性
 
@@ -30,6 +47,12 @@
 - **日志系统**: 结构化日志和错误追踪
 
 ## 🚀 功能特性
+
+### 🤖 AI编辑器原生支持
+- **Trae AI**: 完美集成，提供智能代码补全和理解
+- **Claude**: 支持代码分析和重构建议
+- **Cursor**: 增强代码搜索和导航体验
+- **其他MCP兼容工具**: 标准MCP协议，广泛兼容
 
 ### 🔍 智能搜索引擎
 - **语义搜索**: 基于向量嵌入的深度语义理解
@@ -99,46 +122,117 @@
 └── setup.py              # 安装脚本
 ```
 
-## 🛠️ 快速开始
+## 🚀 快速开始
 
 ### 📋 环境要求
 
-- Python 3.8+
-- 8GB+ RAM (推荐)
-- 2GB+ 可用磁盘空间
+- **Python**: 3.8+ (推荐 3.11+)
+- **内存**: 4GB+ RAM (推荐 8GB+)
+- **存储**: 2GB+ 可用磁盘空间
+- **AI编辑器**: Trae、Claude、Cursor 或其他支持MCP的工具
 
-### 🔧 安装步骤
+### ⚡ 一键安装
 
-1. **克隆项目**
-   ```bash
-   git clone <repository-url>
-   cd local-code
-   ```
+```bash
+# 1. 克隆项目
+git clone https://github.com/your-username/CodeLens.git
+cd CodeLens
 
-2. **安装依赖**
-   ```bash
-   pip install -r requirements.txt
-   ```
+# 2. 安装依赖
+pip install -r requirements.txt
 
-3. **下载语言模型**
-   ```bash
-   python -c "import spacy; spacy.cli.download('en_core_web_sm')"
-   ```
+# 3. 初始化数据库
+python src/core/database.py --init
 
-4. **初始化数据库**
-   ```bash
-   python -c "from src.core.database import init_database; init_database()"
-   ```
+# 4. 启动MCP服务器
+python src/mcp/fastmcp_server.py
+```
+
+### 🔧 AI编辑器配置
+
+#### Trae AI 配置
+```json
+{
+  "mcpServers": {
+    "code-search": {
+      "command": "python",
+      "args": ["/path/to/CodeLens/src/mcp/fastmcp_server.py"],
+      "env": {
+        "PYTHONPATH": "/path/to/CodeLens/src"
+      }
+    }
+  }
+}
+```
+
+#### Claude Desktop 配置
+在 `~/.claude/claude_desktop_config.json` 中添加：
+```json
+{
+  "mcpServers": {
+    "code-search": {
+      "command": "python",
+      "args": ["/path/to/CodeLens/src/mcp/fastmcp_server.py"],
+      "env": {}
+    }
+  }
+}
+```
+
+#### Cursor 配置
+在 Cursor 设置中添加 MCP 服务器：
+```json
+{
+  "mcp.servers": [
+    {
+      "name": "code-search",
+      "command": "python",
+      "args": ["/path/to/CodeLens/src/mcp/fastmcp_server.py"]
+    }
+  ]
+}
+```
 
 ### 🎯 启动服务
 
-#### MCP 服务器模式
 ```bash
-# 启动 MCP 服务器
-python src/mcp/mcp_server.py
+# 启动MCP服务器（推荐）
+python src/mcp/fastmcp_server.py
 
-# 或使用快捷脚本
-./start_mcp_server.sh
+# 指定配置文件
+python src/mcp/fastmcp_server.py --config custom_config.yaml
+
+# 查看帮助
+python src/mcp/fastmcp_server.py --help
+```
+
+### 🔍 基本使用
+
+启动服务后，在你的AI编辑器中就可以使用以下功能：
+
+#### 代码搜索
+```
+# 在AI编辑器中询问：
+"搜索处理用户认证的函数"
+"找到所有数据库连接相关的代码"
+"查找支付处理的逻辑"
+```
+
+#### 代码理解
+```
+# AI编辑器会自动调用MCP工具：
+- search_code: 搜索相关代码片段
+- get_file_content: 获取完整文件内容
+- get_function_details: 获取函数详细信息
+- get_database_stats: 查看索引统计
+```
+
+#### 项目分析
+```
+# 让AI帮你分析项目：
+"这个项目的架构是什么样的？"
+"有哪些主要的模块和功能？"
+"代码质量如何，有什么改进建议？"
 ```
 
 #### API 服务器模式
@@ -150,9 +244,7 @@ python src/api/api_server.py
 open http://localhost:8000
 ```
 
-### 📚 基本使用
-
-#### 1. 索引代码库
+#### 手动索引代码库
 ```bash
 # 索引当前目录
 python -c "
@@ -162,7 +254,7 @@ indexer.index_directory('.')
 "
 ```
 
-#### 2. 搜索代码
+#### 直接搜索代码
 ```python
 from src.core.semantic_search import SemanticSearchEngine
 
@@ -181,15 +273,15 @@ for result in results:
 
 ```bash
 # 拉取镜像
-docker pull mcp-code-search:latest
+docker pull codelens:latest
 
 # 运行容器
 docker run -d \
-  --name mcp-search \
+  --name codelens \
   -p 8080:8080 \
   -p 3000:3000 \
   -v /path/to/your/code:/workspace \
-  mcp-code-search:latest
+  codelens:latest
 
 # 访问Web界面
 open http://localhost:8080
@@ -232,7 +324,7 @@ languages:
 
 ```bash
 # 启动Web服务器
-mcp-search web --port 8080
+codelens-mcp web --port 8080
 
 # 访问界面
 open http://localhost:8080
@@ -254,7 +346,7 @@ open http://localhost:8080
 {
   "mcpServers": {
     "code-search": {
-      "command": "mcp-search",
+      "command": "codelens-mcp",
       "args": ["mcp-server"],
       "env": {
         "CODE_PATH": "/path/to/your/code"
@@ -322,33 +414,34 @@ print(f"Return type: {details.return_type}")
 
 ```bash
 # 搜索代码
-mcp-search query "database connection"
+codelens-mcp query "database connection"
 
 # 查看索引状态
-mcp-search status
+codelens-mcp status
 
 # 重建索引
-mcp-search reindex --path /path/to/code
+codelens-mcp reindex --path /path/to/code
 
 # 导出搜索结果
-mcp-search export --query "api endpoints" --format json
+codelens-mcp export --query "api endpoints" --format json
 ```
 
 ## 📚 文档
 
 ### 📖 核心文档
-- [MCP 配置指南](docs/mcp/README_MCP.md) - MCP 协议配置和使用
-- [API 参考文档](docs/api/README_API.md) - REST API 接口说明
-- [生产部署指南](docs/setup/PRODUCTION_DEPLOYMENT_GUIDE.md) - 生产环境部署
+- [AI编辑器集成指南](docs/AI_EDITOR_INTEGRATION.md) - Trae、Claude、Cursor等配置详解
+- [MCP 配置指南](docs/MCP_SETUP_GUIDE.md) - MCP 协议配置和使用
+- [快速开始教程](docs/QUICK_START.md) - 5分钟快速上手指南
 
-### 🔧 配置文档
-- [Trae MCP 配置](docs/setup/TRAE_MCP_CONFIG.md) - Trae IDE 集成配置
-- [SpaCy 模型指南](docs/setup/SPACY_MODEL_GUIDE.md) - 语言模型配置
+### 🔧 技术文档
+- [架构设计](docs/ARCHITECTURE.md) - 系统架构和设计理念
+- [API 参考](docs/API_REFERENCE.md) - 完整的API接口文档
+- [性能优化](docs/PERFORMANCE.md) - 性能调优和最佳实践
 
-### 💡 示例代码
-- [MCP 客户端示例](examples/mcp_client_example.py) - MCP 协议使用示例
-- [API 客户端示例](examples/api_client_example.py) - REST API 使用示例
-- [配置示例](examples/mcp_config_examples.yaml) - 各种配置示例
+### 🎯 使用指南
+- [搜索技巧](docs/SEARCH_TIPS.md) - 如何写出更好的搜索查询
+- [配置选项](docs/CONFIGURATION.md) - 详细的配置参数说明
+- [故障排除](docs/TROUBLESHOOTING.md) - 常见问题和解决方案
 
 ## 🧪 测试和验证
 

@@ -15,8 +15,8 @@ from flask import Flask, request, jsonify
 from flask_cors import CORS
 import yaml
 
-from semantic_search import SemanticSearchEngine
-from database import CodeDatabase
+from core.semantic_search import SemanticSearchEngine
+from core.database import CodeDatabase
 
 # 配置日志
 logging.basicConfig(level=logging.INFO)

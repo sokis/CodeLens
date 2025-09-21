@@ -155,6 +155,60 @@ class CodeDatabase:
         
         self.conn.commit()
     
+    def add_file(self, file_path: str, content: str, language: str = None) -> int:
+        """
+        添加文件到数据库（简化版本，用于测试兼容性）
+        
+        Args:
+            file_path: 文件路径
+            content: 文件内容
+            language: 编程语言（可选）
+            
+        Returns:
+            文件 ID
+        """
+        # 检测语言
+        if not language:
+            language = self._detect_language_from_path(file_path)
+        
+        # 构造文件数据
+        file_data = {
+            'file_path': file_path,
+            'language': language,
+            'content': content,
+            'functions': [],
+            'classes': [],
+            'imports': [],
+            'comments': []
+        }
+        
+        return self.store_file_data(file_data)
+    
+    def _detect_language_from_path(self, file_path: str) -> str:
+        """
+        从文件路径检测编程语言
+        
+        Args:
+            file_path: 文件路径
+            
+        Returns:
+            编程语言
+        """
+        ext = os.path.splitext(file_path)[1].lower()
+        language_map = {
+            '.py': 'python',
+            '.js': 'javascript',
+            '.ts': 'typescript',
+            '.java': 'java',
+            '.cpp': 'cpp',
+            '.c': 'c',
+            '.go': 'go',
+            '.rs': 'rust',
+            '.php': 'php',
+            '.rb': 'ruby'
+        }
+        return language_map.get(ext, 'unknown')
+
     def store_file_data(self, file_data: Dict[str, Any]) -> int:
         """
         存储文件解析数据

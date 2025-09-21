@@ -1,0 +1,56 @@
+# 数据库配置
+database:
+  path: "data/code_database.db"
+  backup_path: "data/backups/"
+  auto_backup: true
+  backup_interval: 3600  # 秒
+
+# 搜索配置
+search:
+  model_name: "sentence-transformers/all-MiniLM-L6-v2"
+  max_results: 50
+  similarity_threshold: 0.3
+  cache_size: 1000
+  
+  # 引用增强搜索配置
+  enhanced_search_config: "config/search_config.yaml"
+
+# 支持的编程语言配置
+languages:
+  - python
+  - javascript
+  - typescript
+  - java
+  - go
+  - cpp
+  - c
+
+# 文件扩展名映射
+file_extensions:
+  python:
+    - ".py"
+    - ".pyx"
+    - ".pyi"
+  javascript:
+    - ".js"
+    - ".jsx"
+    - ".mjs"
+  typescript:
+    - ".ts"
+    - ".tsx"
+  java:
+    - ".java"
+  go:
+    - ".go"
+  cpp:
+    - ".cpp"
+    - ".cc"
+    - ".cxx"
+    - ".c++"
+    - ".hpp"
+    - ".hh"
+    - ".hxx"
+    - ".h++"
+  c:
+    - ".c"
+    - ".h"

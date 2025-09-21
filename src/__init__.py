@@ -16,8 +16,9 @@ from .core.database import CodeDatabase
 from .core.enhanced_search_engine import EnhancedSearchEngine
 
 # 导入MCP服务器
-from .mcp.mcp_server import MCPServer
-from .mcp.fastmcp_server import FastMCPServer
+from .mcp.mcp_server import SimpleMCPServer as MCPServer
+# FastMCP服务器是基于函数的，不导入类
+# from .mcp.fastmcp_server import FastMCPServer
 
 # 导入API服务器
 from .api.web import app as web_app
@@ -31,6 +32,5 @@ __all__ = [
     "CodeDatabase", 
     "EnhancedSearchEngine",
     "MCPServer",
-    "FastMCPServer",
     "web_app"
 ]

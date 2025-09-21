@@ -152,7 +152,7 @@ python src/mcp/fastmcp_server.py
 
 ## ⚙️ 配置说明
 
-MCP服务的配置通过 `src/config/mcp_config.yaml` 管理：
+MCP服务的配置通过 `config/mcp_config.yaml` 管理：
 
 ```yaml
 mcp:

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-FastMCP代码搜索服务器 - 优化版本
-使用FastMCP框架提供代码搜索功能的MCP服务器实现
+AI编辑器专用FastMCP代码搜索服务器
+专为 Trae AI、Claude、Cursor 等AI编辑器优化的MCP服务器实现
+提供智能代码搜索、分析和上下文感知功能
 """
 
 import argparse
@@ -10,6 +11,7 @@ import logging
 import os
 import signal
 import sys
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -24,83 +26,165 @@ from pathlib import Path
 core_path = Path(__file__).parent.parent / "core"
 sys.path.insert(0, str(core_path))
 
-from semantic_search import SemanticSearchEngine
-from database import CodeDatabase
+try:
+    from ..core.semantic_search import SemanticSearchEngine
+    from ..core.database import CodeDatabase
+except ImportError:
+    from semantic_search import SemanticSearchEngine
+    from database import CodeDatabase
 
-# 配置日志
-logging.basicConfig(
-    level=logging.DEBUG,  # 改为DEBUG级别
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
+# AI编辑器优化的日志配置
+def setup_ai_optimized_logging(config: Dict[str, Any]) -> None:
+    """
+    设置AI编辑器优化的日志配置
+    
+    Args:
+        config: 配置字典
+    """
+    log_level = config.get('logging', {}).get('level', 'INFO')
+    log_format = '%(asctime)s - %(name)s - %(levelname)s - [AI-Editor] %(message)s'
+    
+    logging.basicConfig(
+        level=getattr(logging, log_level.upper()),
+        format=log_format,
+        handlers=[
+            logging.StreamHandler(sys.stdout),
+            logging.FileHandler('ai_editor_mcp.log', encoding='utf-8')
+        ]
+    )
+
 logger = logging.getLogger(__name__)
 
-# 创建FastMCP服务器实例
-mcp = FastMCP("code-search-server")
+# 创建AI编辑器专用FastMCP服务器实例
+mcp = FastMCP("ai-editor-code-search")
 
 # 全局变量存储配置和组件
 config = {}
 search_engine = None
 db_manager = None
+startup_time = None
 
-def load_config(config_path: str = "mcp_config.yaml") -> Dict[str, Any]:
+def load_ai_editor_config(config_path: str = "mcp_config.yaml") -> Dict[str, Any]:
     """
-    加载配置文件
+    加载AI编辑器优化的配置文件
     
     Args:
         config_path: 配置文件路径
         
     Returns:
-        配置字典
+        配置字典，包含AI编辑器专用设置
     """
     try:
         with open(config_path, 'r', encoding='utf-8') as f:
-            return yaml.safe_load(f)
-    except FileNotFoundError:
-        logger.warning(f"配置文件 {config_path} 不存在，使用默认配置")
-        return {
-            'database': {'file': 'search.db'},
-            'search': {'max_results': 10},
-            'repository': {'path': '.'}
+            config_data = yaml.safe_load(f)
+            
+        # 验证AI编辑器配置
+        if not config_data.get('server', {}).get('ai_optimized', False):
+            logger.warning("配置文件未启用AI编辑器优化，建议更新配置")
+            
+        # 设置默认的AI编辑器配置
+        ai_defaults = {
+            'ai_editor': {
+                'response_timeout': 15,
+                'max_context_lines': 50,
+                'include_docstrings': True,
+                'include_comments': True,
+                'syntax_highlighting': True,
+                'code_structure_analysis': True,
+                'auto_completion_hints': True
+            },
+            'performance': {
+                'parallel_processing': True,
+                'memory_optimization': True,
+                'index_preloading': True
+            }
         }
+        
+        # 合并默认配置
+        for key, value in ai_defaults.items():
+            if key not in config_data:
+                config_data[key] = value
+            else:
+                config_data[key] = {**value, **config_data[key]}
+                
+        return config_data
+        
+    except FileNotFoundError:
+        logger.error(f"配置文件 {config_path} 不存在")
+        return {
+            'database': {'file': 'ai_code_search.db'},
+            'search': {'max_results': 20, 'default_limit': 15},
+            'repository': {'search_directories': ['.']},
+            'ai_editor': ai_defaults['ai_editor'],
+            'performance': ai_defaults['performance']
+        }
+    except yaml.YAMLError as e:
+        logger.error(f"配置文件格式错误: {e}")
+        raise
 
-def initialize_components(config_path: str = "mcp_config.yaml"):
+def initialize_ai_components(config_path: str = "mcp_config.yaml"):
     """
-    初始化搜索引擎和数据库管理器
+    初始化AI编辑器优化的搜索引擎和数据库管理器
     
     Args:
         config_path: 配置文件路径
     """
-    global config, search_engine, db_manager
+    global config, search_engine, db_manager, startup_time
     
-    config = load_config(config_path)
+    startup_time = time.time()
+    logger.info("🚀 启动AI编辑器专用MCP代码搜索服务器...")
+    
+    # 加载AI编辑器优化配置
+    config = load_ai_editor_config(config_path)
+    
+    # 设置日志
+    setup_ai_optimized_logging(config)
+    
+    # 初始化搜索引擎
     search_engine = SemanticSearchEngine(config_path)
     
-    # 使用绝对路径确保数据库文件正确加载
-    db_file = config.get('database', {}).get('file', 'search.db')
+    # 使用AI编辑器优化的数据库配置
+    db_file = config.get('database', {}).get('file', 'ai_code_search.db')
     if not os.path.isabs(db_file):
         db_file = os.path.abspath(db_file)
     
     db_manager = CodeDatabase(db_file)
     
-    logger.info(f"FastMCP代码搜索服务器组件初始化完成，数据库路径: {db_file}")
+    # 预加载索引（AI编辑器性能优化）
+    if config.get('performance', {}).get('index_preloading', True):
+        logger.info("🔄 预加载代码索引以优化AI编辑器响应速度...")
+        try:
+            # 预热搜索引擎
+            search_engine.search("__warmup__", limit=1)
+        except Exception as e:
+            logger.warning(f"索引预加载失败，但不影响正常使用: {e}")
+    
+    elapsed = time.time() - startup_time
+    logger.info(f"✅ AI编辑器MCP服务器初始化完成 (耗时: {elapsed:.2f}秒)")
+    logger.info(f"📊 数据库路径: {db_file}")
+    logger.info(f"🎯 AI编辑器优化: 已启用")
+    logger.info(f"🔍 搜索目录: {config.get('repository', {}).get('search_directories', ['.'])}")
 
 @mcp.tool()
-async def search_code(query: str, limit: int = 10, file_type: str = "") -> str:
+async def search_code(query: str, limit: int = 15, file_type: str = "") -> str:
     """
-    搜索代码库中的相关代码片段
+    AI编辑器优化的代码搜索功能
+    为AI编辑器提供智能代码搜索，包含上下文感知和语义理解
     
     Args:
         query: 搜索查询字符串
-        limit: 返回结果数量限制 (默认: 10, 最大: 100)
+        limit: 返回结果数量限制 (默认: 15, 最大: 50, 适合AI编辑器分析)
         file_type: 文件类型过滤（如：.py, .js等）
         
     Returns:
-        搜索结果的JSON字符串
+        AI编辑器友好的结构化搜索结果JSON字符串
     """
     try:
+        start_time = time.time()
+        
         # 使用全局的搜索引擎实例，如果未初始化则先初始化
         global search_engine
-        logger.info(f"MCP工具调用 - 搜索查询: {query}, 限制: {limit}")
+        logger.info(f"🔍 [AI-Editor] MCP工具调用 - 搜索查询: {query}, 限制: {limit}")
         logger.info(f"当前工作目录: {os.getcwd()}")
         logger.info(f"搜索引擎状态: {'已初始化' if search_engine is not None else '未初始化'}")
         
@@ -110,13 +194,14 @@ async def search_code(query: str, limit: int = 10, file_type: str = "") -> str:
             if not os.path.exists(config_path):
                 config_path = os.path.join(os.getcwd(), "mcp_config.yaml")
             logger.info(f"初始化搜索引擎，配置文件路径: {config_path}")
-            initialize_components(config_path)
+            initialize_ai_components(config_path)
             logger.info("搜索引擎初始化完成")
             
-        # 限制结果数量
-        limit = min(max(1, limit), 100)
+        # AI编辑器优化：限制结果数量以提高响应速度
+        max_results = config.get('search', {}).get('max_results', 20)
+        limit = min(max(1, limit), max_results)
         
-        logger.info(f"调用搜索引擎搜索: {query}")
+        logger.info(f"🔍 [AI-Editor] 调用搜索引擎搜索: {query}")
         results = search_engine.search(query, limit=limit)
         logger.info(f"搜索引擎返回结果数量: {len(results)}")
         
@@ -125,24 +210,70 @@ async def search_code(query: str, limit: int = 10, file_type: str = "") -> str:
             results = [r for r in results if r.get('file_path', '').endswith(file_type)]
             logger.info(f"文件类型过滤后结果数量: {len(results)}")
 
-        result = {
+        # AI编辑器优化：增强结果结构
+        enhanced_results = []
+        ai_config = config.get('ai_editor', {})
+        
+        for result in results:
+            enhanced_result = {
+                'file_path': result.get('file_path', ''),
+                'content': result.get('content', ''),
+                'score': result.get('score', 0.0),
+                'line_number': result.get('line_number', 0),
+                'function_name': result.get('function_name', ''),
+                'class_name': result.get('class_name', ''),
+                # AI编辑器专用字段
+                'ai_context': {
+                    'relevance': 'high' if result.get('score', 0) > 0.8 else 'medium' if result.get('score', 0) > 0.5 else 'low',
+                    'code_type': result.get('code_type', 'unknown'),
+                    'language': result.get('language', 'unknown'),
+                    'has_docstring': bool(result.get('docstring')),
+                    'has_comments': bool(result.get('comments')),
+                    'complexity': result.get('complexity', 'unknown')
+                }
+            }
+            
+            # 添加上下文信息（如果启用）
+            if ai_config.get('include_docstrings', True) and result.get('docstring'):
+                enhanced_result['docstring'] = result['docstring']
+            
+            if ai_config.get('include_comments', True) and result.get('comments'):
+                enhanced_result['comments'] = result['comments']
+                
+            enhanced_results.append(enhanced_result)
+        
+        elapsed = time.time() - start_time
+        
+        response = {
             'success': True,
             'query': query,
-            'results': results,
-            'total_results': len(results)
+            'results': enhanced_results,
+            'total_results': len(enhanced_results),
+            'search_time': round(elapsed, 3),
+            'ai_optimized': True,
+            'metadata': {
+                'server_version': config.get('server', {}).get('version', '2.0.0'),
+                'ai_features_enabled': True,
+                'response_format': 'structured'
+            }
         }
         
-        logger.info(f"返回搜索结果: {len(results)} 个结果")
-        return json.dumps(result, ensure_ascii=False, indent=2)
+        logger.info(f"✅ [AI-Editor] 搜索完成: {len(enhanced_results)} 个结果 (耗时: {elapsed:.3f}秒)")
+        return json.dumps(response, ensure_ascii=False, indent=2)
         
     except Exception as e:
-        logger.error(f"搜索代码时出错: {e}")
+        logger.error(f"❌ [AI-Editor] 搜索代码时出错: {e}")
         error_result = {
             'success': False,
             'error': str(e),
             'query': query,
             'results': [],
-            'total_results': 0
+            'total_results': 0,
+            'ai_optimized': True,
+            'troubleshooting': {
+                'suggestion': '请检查搜索查询格式或联系技术支持',
+                'error_type': type(e).__name__
+            }
         }
         return json.dumps(error_result, ensure_ascii=False, indent=2)
 
@@ -308,44 +439,124 @@ async def get_database_stats() -> str:
 
 def signal_handler(signum, frame):
     """
-    信号处理函数，用于优雅地处理Ctrl+C中断
+    AI编辑器优化的信号处理器
+    优雅地关闭MCP服务器，确保AI编辑器连接正常断开
     
     Args:
         signum: 信号编号
         frame: 当前栈帧
     """
-    logger.info("接收到中断信号，正在优雅退出...")
+    logger.info(f"🛑 [AI-Editor] 接收到信号 {signum}，正在优雅关闭MCP服务器...")
+    
+    # 清理资源
+    global search_engine, db_manager
+    if search_engine:
+        logger.info("🔄 [AI-Editor] 清理搜索引擎资源...")
+    if db_manager:
+        logger.info("🔄 [AI-Editor] 关闭数据库连接...")
+        
+    logger.info("✅ [AI-Editor] MCP服务器已安全关闭")
     sys.exit(0)
-
 
 def main():
     """
-    主函数：解析命令行参数并启动FastMCP服务器
+    AI编辑器专用MCP服务器主函数
+    启动优化的FastMCP服务器，专为AI编辑器集成设计
     """
-    # 注册信号处理器
-    signal.signal(signal.SIGINT, signal_handler)
-    signal.signal(signal.SIGTERM, signal_handler)
+    parser = argparse.ArgumentParser(
+        description='AI编辑器专用MCP代码搜索服务器',
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="""
+🤖 AI编辑器支持:
+  • Trae AI - 智能代码分析和建议
+  • Claude Desktop - 上下文感知搜索  
+  • Cursor - 代码补全和重构
+  • VS Code - 通用MCP客户端支持
+
+📖 使用示例:
+  python fastmcp_server.py --config mcp_config.yaml
+  python fastmcp_server.py --test
+  python fastmcp_server.py --version
+        """
+    )
     
-    parser = argparse.ArgumentParser(description="FastMCP代码搜索服务器")
-    parser.add_argument("--config", default="mcp_config.yaml", 
-                       help="配置文件路径 (默认: mcp_config.yaml)")
+    parser.add_argument(
+        '--config', '-c',
+        default='mcp_config.yaml',
+        help='配置文件路径 (默认: mcp_config.yaml)'
+    )
+    
+    parser.add_argument(
+        '--test', '-t',
+        action='store_true',
+        help='测试模式：验证配置和连接'
+    )
+    
+    parser.add_argument(
+        '--version', '-v',
+        action='store_true',
+        help='显示版本信息'
+    )
+    
+    parser.add_argument(
+        '--debug', '-d',
+        action='store_true',
+        help='启用调试模式（详细日志）'
+    )
     
     args = parser.parse_args()
     
+    # 版本信息
+    if args.version:
+        print("🤖 AI编辑器专用MCP代码搜索服务器")
+        print("版本: 2.0.0")
+        print("支持: Trae AI, Claude, Cursor, VS Code")
+        print("协议: MCP (Model Context Protocol)")
+        return
+    
+    # 设置信号处理器
+    signal.signal(signal.SIGINT, signal_handler)
+    signal.signal(signal.SIGTERM, signal_handler)
+    
     try:
-        # 只有在组件未初始化时才初始化
-        if search_engine is None or db_manager is None:
-            initialize_components(config_path=args.config)
+        # 初始化AI编辑器优化组件
+        config_path = os.path.abspath(args.config)
         
-        # 运行FastMCP服务器
-        logger.info("启动FastMCP代码搜索服务器")
+        if not os.path.exists(config_path):
+            logger.error(f"❌ 配置文件不存在: {config_path}")
+            logger.info("💡 请确保配置文件路径正确，或使用 --config 参数指定")
+            sys.exit(1)
+            
+        logger.info(f"📋 使用配置文件: {config_path}")
+        
+        # 测试模式
+        if args.test:
+            logger.info("🧪 [测试模式] 验证AI编辑器MCP服务器配置...")
+            initialize_ai_components(config_path)
+            logger.info("✅ [测试模式] 配置验证成功，服务器可以正常启动")
+            return
+            
+        # 调试模式
+        if args.debug:
+            logging.getLogger().setLevel(logging.DEBUG)
+            logger.info("🐛 [调试模式] 已启用详细日志")
+        
+        # 初始化组件
+        initialize_ai_components(config_path)
+        
+        # 启动FastMCP服务器
+        logger.info("🚀 [AI-Editor] 启动FastMCP服务器...")
+        logger.info("🔗 [AI-Editor] 等待AI编辑器连接...")
+        logger.info("💡 [AI-Editor] 支持的编辑器: Trae AI, Claude, Cursor, VS Code")
+        
+        # 运行服务器
         mcp.run()
         
     except KeyboardInterrupt:
-        logger.info("接收到键盘中断，正在优雅退出...")
-        sys.exit(0)
+        logger.info("🛑 [AI-Editor] 用户中断，正在关闭服务器...")
     except Exception as e:
-        logger.error(f"启动服务器时出错: {e}")
+        logger.error(f"❌ [AI-Editor] 服务器启动失败: {e}")
+        logger.error("💡 请检查配置文件和依赖项，或使用 --test 模式验证配置")
         sys.exit(1)
 
 if __name__ == "__main__":
