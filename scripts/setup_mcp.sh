@@ -130,7 +130,7 @@ python3 src/mcp/fastmcp_server.py
 # 如果FastMCP失败，尝试标准MCP服务器
 if [ $? -ne 0 ]; then
     echo -e "${GREEN}尝试使用标准 MCP 服务器启动...${NC}"
-    python3 src/mcp/mcp_server.py
+    python3 src/mcp/fastmcp_server.py
 fi
 EOF
 

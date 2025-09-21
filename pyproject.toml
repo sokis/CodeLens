@@ -3,8 +3,8 @@ requires = ["setuptools>=61.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "CodeLens"
-version = "1.0.0"
+name = "intelligent-codelens"
+version = "1.0.6"
 description = "智能代码搜索引擎，支持语义搜索和代码分析"
 readme = "README.md"
 license = {text = "MIT"}
@@ -36,7 +36,7 @@ dependencies = [
     "sentence-transformers>=2.2.2",
     "tree-sitter>=0.20.0",
     "spacy>=3.7.0",
-    "numpy>=1.24.0",
+    "numpy>=1.24.0,<2.0.0",
     "pydantic>=2.0.0",
     "python-multipart>=0.0.6",
     "jinja2>=3.1.0",
@@ -44,6 +44,7 @@ dependencies = [
     "httpx>=0.25.0",
     "PyYAML>=6.0",
     "scikit-learn>=1.3.0",
+    "jieba>=0.42.0",
 ]
 
 [project.optional-dependencies]
@@ -65,10 +66,10 @@ test = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/your-org/CodeLens"
-Documentation = "https://github.com/your-org/CodeLens/blob/main/README.md"
-Repository = "https://github.com/your-org/CodeLens"
-Issues = "https://github.com/your-org/CodeLens/issues"
+Homepage = "https://github.com/sokis/CodeLens"
+Documentation = "https://github.com/sokis/CodeLens/blob/main/README.md"
+Repository = "https://github.com/sokis/CodeLens"
+Issues = "https://github.com/sokis/CodeLens/issues"
 
 [project.scripts]
 codelens-mcp = "mcp.mcp_server:main"

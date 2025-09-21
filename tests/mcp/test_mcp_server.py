@@ -15,12 +15,12 @@ import sys
 # 添加项目根目录到Python路径
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from src.mcp.mcp_server import SimpleMCPServer as CodeSearchServer
 from src.mcp.fastmcp_server import (
     search_code,
     get_file_content,
     get_function_details,
-    get_database_stats
+    get_database_stats,
+    CodeSearchServer
 )
 from src.core.database import CodeDatabase
 from src.core.semantic_search import SemanticSearchEngine
@@ -44,7 +44,7 @@ class TestCodeSearchServer:
     @pytest.fixture
     def server(self, temp_db):
         """创建测试服务器实例"""
-        with patch('src.mcp.mcp_server.CodeDatabase') as mock_db_class:
+        with patch('src.mcp.fastmcp_server.CodeDatabase') as mock_db_class:
             mock_db_class.return_value = temp_db
             server = CodeSearchServer()
             server.db = temp_db

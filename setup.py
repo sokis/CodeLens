@@ -71,7 +71,7 @@ all_requirements = dev_requirements + docs_requirements
 
 setup(
     # 基本信息
-    name="codelens",
+    name="intelligent-codelens",
     version=get_version(),
     description="智能代码搜索引擎，支持语义搜索和代码分析",
     long_description=get_long_description(),
@@ -84,10 +84,10 @@ setup(
     maintainer_email="support@codelens.dev",
     
     # 项目链接
-    url="https://github.com/your-org/CodeLens",
+    url="https://github.com/sokis/CodeLens",
     project_urls={
-        "Bug Reports": "https://github.com/your-org/CodeLens/issues",
-        "Source": "https://github.com/your-org/CodeLens",
+        "Bug Reports": "https://github.com/sokis/CodeLens/issues",
+        "Source": "https://github.com/sokis/CodeLens",
         "Documentation": "https://codelens.readthedocs.io/",
     },
     

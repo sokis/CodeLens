@@ -46,7 +46,7 @@ check_python() {
         
         if [ "$MAJOR_VERSION" -lt 3 ] || ([ "$MAJOR_VERSION" -eq 3 ] && [ "$MINOR_VERSION" -lt 10 ]); then
             log_error "MCP需要Python 3.10或更高版本，当前版本: $PYTHON_VERSION"
-            log_info "请安装Python 3.10+或使用: python3.11 mcp_server.py"
+            log_info "请安装Python 3.10+或使用: python3.11 src/mcp/fastmcp_server.py"
             exit 1
         fi
     else
@@ -106,7 +106,7 @@ start_server() {
     export MCP_CONFIG_PATH="$SCRIPT_DIR/mcp_config.yaml"
     
     # 启动服务器
-    ${PYTHON_CMD} mcp_server.py
+    ${PYTHON_CMD} src/mcp/fastmcp_server.py
 }
 
 # 主函数

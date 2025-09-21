@@ -135,7 +135,7 @@ CodeLens是一个专门为**AI编辑器**设计的智能代码搜索引擎，基
 
 ```bash
 # 1. 克隆项目
-git clone https://github.com/your-username/CodeLens.git
+git clone https://github.com/sokis/CodeLens.git
 cd CodeLens
 
 # 2. 安装依赖

@@ -165,12 +165,22 @@ class SemanticSearchEngine:
         初始化 spaCy NLP 模型
         
         支持多种模型的降级处理：
-        1. 优先使用配置文件中指定的模型
-        2. 如果失败，尝试中文模型
-        3. 如果仍失败，尝试英文模型
-        4. 最后降级为无spaCy模式
+        1. 检查配置是否启用spaCy
+        2. 优先使用配置文件中指定的模型
+        3. 如果失败，尝试中文模型
+        4. 如果仍失败，尝试英文模型
+        5. 最后降级为无spaCy模式
         """
-        spacy_config = self.config.get('spacy', {})
+        # 检查配置是否启用spaCy
+        nlp_config = self.config.get('nlp', {})
+        spacy_config = nlp_config.get('spacy', {})
+        
+        if not spacy_config.get('enabled', True):
+            import logging
+            logger = logging.getLogger(__name__)
+            logger.info("spaCy 已在配置中禁用，跳过初始化")
+            return
+        
         model_candidates = [
             spacy_config.get('model', 'zh_core_web_sm'),  # 配置文件指定的模型
             'zh_core_web_sm',  # 中文模型

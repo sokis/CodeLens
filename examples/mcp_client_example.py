@@ -120,7 +120,7 @@ class MCPClientExample:
         
         test_files = [
             "examples/demo_repo/payment_dao.py",
-            "mcp_server.py"
+            "fastmcp_server.py"
         ]
         
         for file_path in test_files:
@@ -215,7 +215,7 @@ async def main():
     logger.info("=== MCP 客户端测试 ===")
     
     # MCP服务器启动命令
-    server_command = ["python3", "mcp_server.py"]
+    server_command = ["python3", "src/mcp/fastmcp_server.py"]
     
     # 创建客户端并连接
     client = MCPClientExample()

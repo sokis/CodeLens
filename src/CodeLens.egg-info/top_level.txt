@@ -1,5 +1,0 @@
-api
-mcp
-config
-core
-tools

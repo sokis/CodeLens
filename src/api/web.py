@@ -12,15 +12,26 @@ from pathlib import Path
 import time
 from flask import Flask, request, jsonify, render_template_string, send_from_directory
 
+# 导入本地模块
 # 添加核心模块路径
-sys.path.insert(0, str(Path(__file__).parent.parent / "core"))
+core_path = Path(__file__).parent.parent / "core"
+sys.path.insert(0, str(core_path))
 
+# 直接使用绝对导入，避免相对导入问题
 try:
-    from ..core.semantic_search import SemanticSearchEngine
-    from ..core.database import CodeDatabase
+    from core.semantic_search import SemanticSearchEngine
+    from core.database import CodeDatabase
 except ImportError:
-    from semantic_search import SemanticSearchEngine
-    from database import CodeDatabase
+    # 如果绝对导入失败，尝试直接导入
+    try:
+        from semantic_search import SemanticSearchEngine
+        from database import CodeDatabase
+    except ImportError:
+        # 最后尝试从当前包导入
+        import semantic_search
+        import database
+        SemanticSearchEngine = semantic_search.SemanticSearchEngine
+        CodeDatabase = database.CodeDatabase
 
 import yaml
 
@@ -41,7 +52,7 @@ class CodeSearchWebApp:
         
         # 创建 Flask 应用
         self.app = Flask(__name__)
-        self.app.secret_key = 'your-secret-key-here'  # 在生产环境中应该使用环境变量
+        self.app.secret_key = os.environ.get('FLASK_SECRET_KEY', 'dev-key-only-not-for-production')  # 生产环境必须设置FLASK_SECRET_KEY环境变量
         
         # 注册路由
         self._register_routes()

@@ -46,7 +46,7 @@ python examples/mcp_client_example.py
 python src/api/api_server.py
 
 # 或启动MCP服务
-python src/mcp/mcp_server.py
+python src/mcp/fastmcp_server.py
 ```
 
 ### 2. 运行示例
@@ -109,7 +109,7 @@ from mcp.client.stdio import stdio_client
 async def custom_mcp_client():
     server_params = StdioServerParameters(
         command="python",
-        args=["src/mcp/mcp_server.py"]
+        args=["src/mcp/fastmcp_server.py"]
     )
     
     async with stdio_client(server_params) as (read, write):

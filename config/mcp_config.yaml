@@ -200,3 +200,30 @@ security:
   sanitize_output: true  # 清理输出内容
   rate_limiting: true    # 请求频率限制
   access_logging: true   # 访问日志记录
+
+# NLP配置 - AI编辑器优化
+nlp:
+  # spaCy配置 - 禁用以避免依赖问题
+  spacy:
+    enabled: false  # 禁用spaCy以避免torch/numpy兼容性问题
+    model: "zh_core_web_sm"
+    fallback_model: "en_core_web_sm"
+  
+  # jieba配置 - 中文分词
+  jieba:
+    enabled: true
+    user_dict: "keywords.yaml"  # 用户词典
+    hmm: true  # 启用HMM新词发现
+    
+  # 关键词提取配置
+  keyword_extraction:
+    enabled: true
+    max_keywords: 20  # AI编辑器适用的关键词数量
+    min_keyword_length: 2
+    use_tfidf: true
+    use_textrank: true
+  
+  # AI编辑器专用NLP设置
+  code_analysis: true  # 代码分析模式
+  context_extraction: true  # 上下文提取
+  semantic_matching: false  # 禁用语义匹配（需要spaCy）

@@ -47,7 +47,7 @@
 python --version
 
 # 克隆项目（如果还没有）
-git clone https://github.com/your-username/CodeLens.git
+git clone https://github.com/sokis/CodeLens.git
 cd CodeLens
 
 # 安装精简依赖

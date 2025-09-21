@@ -24,12 +24,12 @@ mkdir -p .trae
     "code-search-server": {
       "command": "python3",
       "args": [
-        "/Users/zengyi/work/2025/local-code/mcp_server.py"
-      ],
-      "env": {
-        "PYTHONPATH": "/Users/zengyi/work/2025/local-code"
-      },
-      "cwd": "/Users/zengyi/work/2025/local-code"
+            "/path/to/your/project/mcp_server.py"
+        ],
+        "env": {
+            "PYTHONPATH": "/path/to/your/project"
+        },
+        "cwd": "/path/to/your/project"
     }
   }
 }
@@ -46,12 +46,12 @@ mkdir -p .trae
    - 选择 **手动添加**
 
 3. **填写配置信息**：
-   - **名称**: `code-search-server`
+   - **名称**: `intelligent-codelens`
    - **命令**: `python3`
-   - **参数**: `/Users/zengyi/work/2025/local-code/mcp_server.py`
-   - **工作目录**: `/Users/zengyi/work/2025/local-code`
-   - **环境变量**: 
-     - `PYTHONPATH`: `/Users/zengyi/work/2025/local-code`
+   - **参数**: `src/mcp/fastmcp_server.py`
+   - **工作目录**: `<项目根目录>`
+   - **环境变量**:
+     - `PYTHONPATH`: `<项目根目录>`
 
 4. **确认配置**：
    - 点击 **确认** 按钮
@@ -137,8 +137,8 @@ mkdir -p .trae
 
 2. **手动测试服务器**：
    ```bash
-   cd /Users/zengyi/work/2025/local-code
-   python3 mcp_server.py
+   cd <项目根目录>
+   python3 src/mcp/fastmcp_server.py
    ```
 
 3. **验证依赖**：
@@ -167,15 +167,16 @@ search:
 ```json
 {
   "mcpServers": {
-    "code-search-server": {
+    "intelligent-codelens": {
       "command": "python3",
-      "args": ["/Users/zengyi/work/2025/local-code/mcp_server.py"],
+      "args": ["<项目根目录>/src/mcp/fastmcp_server.py"],
       "env": {
-        "PYTHONPATH": "/Users/zengyi/work/2025/local-code",
+        "PYTHONPATH": "<项目根目录>",
+        "OPENAI_API_KEY": "your-openai-api-key",
         "MCP_DEBUG": "1",
         "LOG_LEVEL": "DEBUG"
       },
-      "cwd": "/Users/zengyi/work/2025/local-code"
+      "cwd": "<项目根目录>"
     }
   }
 }
