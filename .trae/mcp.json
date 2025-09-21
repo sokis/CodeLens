@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "code-search-server": {
+      "command": "python3.11",
+      "args": [
+        "/Users/zengyi/work/2025/local-code/mcp_server.py",
+        "--config",
+        "/Users/zengyi/work/2025/local-code/mcp_config.yaml"
+      ],
+      "env": {
+        "PYTHONPATH": "/Users/zengyi/work/2025/local-code"
+      },
+      "cwd": "/Users/zengyi/work/2025/local-code"
+    }
+  }
+}

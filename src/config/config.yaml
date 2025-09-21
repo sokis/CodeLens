@@ -1,0 +1,16 @@
+# 数据库配置
+database:
+  path: "data/code_database.db"
+  backup_path: "data/backups/"
+  auto_backup: true
+  backup_interval: 3600  # 秒
+
+# 搜索配置
+search:
+  model_name: "sentence-transformers/all-MiniLM-L6-v2"
+  max_results: 50
+  similarity_threshold: 0.3
+  cache_size: 1000
+  
+  # 引用增强搜索配置
+  enhanced_search_config: "src/config/search_config.yaml"

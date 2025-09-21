@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "code-search-server": {
+      "command": "python3.11",
+      "args": ["fastmcp_server.py", "--config", "mcp_config.yaml"],
+      "env": {}
+    },
+    "code-search-server-legacy": {
+      "command": "python3.11",
+      "args": ["mcp_server.py", "--config", "mcp_config.yaml"],
+      "env": {}
+    }
+  }
+}

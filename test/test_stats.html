@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>统计信息测试</title>
+</head>
+<body>
+    <div id="totalFiles">-</div>
+    <div id="totalFunctions">-</div>
+    <div id="totalClasses">-</div>
+    <div id="dbSize">-</div>
+    
+    <script>
+        async function loadStats() {
+            try {
+                const response = await fetch('http://localhost:5001/api/stats');
+                const stats = await response.json();
+                console.log('API返回数据:', stats);
+                
+                document.getElementById('totalFiles').textContent = stats.files || 0;
+                document.getElementById('totalFunctions').textContent = stats.functions || 0;
+                document.getElementById('totalClasses').textContent = stats.classes || 0;
+                document.getElementById('dbSize').textContent = (stats.db_size_mb || 0).toFixed(1) + ' MB';
+                
+                console.log('更新完成');
+            } catch (error) {
+                console.error('加载统计信息失败:', error);
+            }
+        }
+        
+        // 页面加载时执行
+        document.addEventListener('DOMContentLoaded', loadStats);
+    </script>
+</body>
+</html>

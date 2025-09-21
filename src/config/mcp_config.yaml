@@ -1,0 +1,144 @@
+# MCP 代码搜索服务器配置文件
+
+# 服务器基本信息
+server:
+  name: "code-search-server"
+  version: "1.0.0"
+  description: "AI代码搜索MCP服务器"
+
+# 数据库配置
+database:
+  file: "search.db"
+  backup_enabled: true
+  backup_interval: 3600  # 秒
+
+# 数据库文件路径（兼容性配置）
+db_file: "search.db"
+
+# 搜索配置
+search:
+  max_results: 50
+  default_limit: 10
+  enable_fuzzy_search: true
+  min_relevance_score: 0.1
+
+# 代码库配置
+repository:
+  # 搜索目录路径 - 用户需要根据实际项目路径修改
+  # 示例: "/Users/username/projects/my-project" 或 "."（当前目录）
+  path: "."
+  
+  # 支持的编程语言
+  supported_languages:
+    - python
+    - javascript
+    - typescript
+    - java
+    - cpp
+    - c
+    - go
+    - rust
+    - php
+    - ruby
+  
+  # 忽略的文件和目录模式
+  ignore_patterns:
+    - "*.pyc"
+    - "__pycache__"
+    - ".git"
+    - "node_modules"
+    - ".vscode"
+    - ".idea"
+    - "*.log"
+    - "*.tmp"
+    - "dist"
+    - "build"
+    - ".DS_Store"
+    - "*.min.js"
+    - "*.min.css"
+
+# 日志配置
+logging:
+  level: "INFO"
+
+# NLP配置
+spacy_model: "en_core_web_sm"
+similarity_threshold: 0.6
+
+# 文件处理配置
+max_file_size: 1048576
+batch_size: 100
+max_results: 10
+
+# 支持的编程语言
+languages:
+  - python
+  - javascript
+  - java
+
+# 文件扩展名映射
+file_extensions:
+  python:
+    - .py
+  javascript:
+    - .js
+    - .jsx
+    - .ts
+    - .tsx
+  java:
+    - .java
+
+# 排除目录
+exclude_dirs:
+  - node_modules
+  - .git
+  - dist
+  - build
+  - __pycache__
+  - .venv
+  - venv
+
+# 日志格式配置
+log_format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+log_file: "mcp_server.log"
+log_max_size: 10485760  # 10MB
+log_backup_count: 5
+
+# 性能配置
+performance:
+  max_file_size: 1048576  # 1MB
+  batch_size: 100
+  timeout: 30  # 秒
+  cache_enabled: true
+  cache_size: 1000
+
+# 安全配置
+security:
+  # 允许访问的路径 - 用户需要根据实际需求修改
+  # 建议只允许访问项目相关目录，避免系统敏感路径
+  allowed_paths:
+    - "."                    # 当前目录
+    - "./src"               # 源代码目录
+    - "./examples"          # 示例目录
+    - "./docs"              # 文档目录
+    - "./tests"             # 测试目录
+    # 用户可以添加其他需要的目录，例如:
+    # - "/Users/username/projects"
+    # - "./lib"
+  
+  # 禁止访问的路径 - 系统敏感目录，不建议修改
+  forbidden_paths:
+    - "/etc"                # 系统配置目录
+    - "/var"                # 系统变量目录
+    - "/usr"                # 系统程序目录
+    - "/bin"                # 系统二进制目录
+    - "/sbin"               # 系统管理二进制目录
+    - "/root"               # root用户目录
+    - "~/.ssh"              # SSH密钥目录
+    - "~/.aws"              # AWS凭证目录
+    - "~/.config"           # 用户配置目录
+    - "/System"             # macOS系统目录
+    - "/Library/System"     # macOS系统库目录
+  
+  # 文件读取大小限制（字节）
+  max_file_read_size: 5242880  # 5MB - 防止读取过大文件
