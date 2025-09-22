@@ -26,18 +26,18 @@ try:
     from core.database import CodeDatabase
     from utils.config_utils import load_ai_editor_config, get_database_path
 except ImportError:
-    # 如果绝对导入失败，尝试直接导入
+    # 尝试相对导入
     try:
         from semantic_search import SemanticSearchEngine
         from database import CodeDatabase
         from config_utils import load_ai_editor_config, get_database_path
     except ImportError:
-        # 最后尝试从当前包导入
+        # 最后尝试直接导入模块
         import semantic_search
         import database
         SemanticSearchEngine = semantic_search.SemanticSearchEngine
         CodeDatabase = database.CodeDatabase
-        # 如果无法导入公共工具，使用本地实现
+        # 如果无法导入配置工具，设为None
         load_ai_editor_config = None
         get_database_path = None
 
@@ -47,12 +47,12 @@ import yaml
 class CodeSearchWebApp:
     """代码搜索 Web 应用"""
     
-    def __init__(self, config_path: str = ".codelens/config.yml") -> None:
+    def __init__(self, config_path: str = "config/config.yaml") -> None:
         """
         初始化 Web 应用
         
         Args:
-            config_path: 配置文件路径，默认使用统一的配置文件 .codelens/config.yml
+            config_path: 配置文件路径，默认使用统一的配置文件 config/config.yaml
         """
         # 使用统一的配置加载函数
         if load_ai_editor_config:
@@ -178,7 +178,7 @@ class CodeSearchWebApp:
                 }
             }
             default_config = {
-                'database': {'file': '.codelens/search.db'},
+                'database': {'file': 'search.db'},
                 'search': {'max_results': 20, 'default_limit': 15},
                 'repository': {'search_directories': [current_dir]},
                 'ai_editor': ai_defaults['ai_editor'],
@@ -210,7 +210,7 @@ class CodeSearchWebApp:
         """
         return {
             'database': {
-                'path': '.codelens/search.db'
+                'path': 'search.db'
             },
             'search': {
                 'model_name': 'sentence-transformers/all-MiniLM-L6-v2',
@@ -222,32 +222,39 @@ class CodeSearchWebApp:
     
     def _get_database_path(self) -> str:
         """
-        获取数据库文件路径，使用统一的配置工具函数
+        获取数据库文件路径
         
         Returns:
             数据库文件路径
         """
-        # 使用统一的配置工具函数
+        # 如果有公共函数，使用公共函数
         if get_database_path:
             return get_database_path(self.config)
         
-        # 备用实现（如果导入失败）
-        # 支持旧格式的 db_file 字段
-        if 'db_file' in self.config:
-            db_file = self.config['db_file']
-        # 支持新格式的 database.file 字段（与 MCP 服务器一致）
-        elif 'database' in self.config and 'file' in self.config['database']:
+        # 否则使用本地实现（向后兼容）
+        # 支持 database.file 字段
+        if 'database' in self.config and 'file' in self.config['database']:
             db_file = self.config['database']['file']
         # 支持 database.path 字段（向后兼容）
         elif 'database' in self.config and 'path' in self.config['database']:
             db_file = self.config['database']['path']
         else:
             # 使用默认路径
-            db_file = '.codelens/search.db'
+            db_file = 'search.db'
         
         # 基于当前工作目录解析相对路径
         if not os.path.isabs(db_file):
-            db_file = os.path.join(os.getcwd(), '.codelens', os.path.basename(db_file))
+            # 处理模板变量
+            if '{runtime_dir}' in db_file:
+                # 从配置中获取运行时目录，默认为 .codelens
+                runtime_dir = self.config.get('paths', {}).get('runtime_dir', '.codelens')
+                db_file = db_file.replace('{runtime_dir}', runtime_dir)
+            
+            # 确保数据库文件在运行时目录中
+            if not (db_file.startswith('.codelens/') or db_file.startswith('{runtime_dir}/')):
+                runtime_dir = self.config.get('paths', {}).get('runtime_dir', '.codelens')
+                db_file = os.path.join(runtime_dir, os.path.basename(db_file))
+            db_file = os.path.join(os.getcwd(), db_file)
         
         # 确保目录存在
         os.makedirs(os.path.dirname(db_file), exist_ok=True)
@@ -863,8 +870,8 @@ def main() -> None:
     import argparse
     
     parser = argparse.ArgumentParser(description='代码搜索 Web 服务')
-    parser.add_argument('--config', default='.codelens/config.yml', 
-                       help='配置文件路径 (默认: .codelens/config.yml)')
+    parser.add_argument('--config', default='config/config.yaml',
+                        help='配置文件路径 (默认: config/config.yaml)')
     parser.add_argument('--host', help='服务器主机地址（覆盖配置文件）')
     parser.add_argument('--port', type=int, help='服务器端口（覆盖配置文件）')
     parser.add_argument('--debug', action='store_true', help='启用调试模式（覆盖配置文件）')

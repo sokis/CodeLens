@@ -15,7 +15,7 @@ from pathlib import Path
 class CodeDatabase:
     """代码数据库管理器"""
     
-    def __init__(self, db_path: str = ".codelens/search.db"):
+    def __init__(self, db_path: str = "search.db"):
         """
         初始化数据库
         

@@ -154,7 +154,7 @@ engine.clear_cache()
 ```yaml
 # config.yaml
 database:
-  path: ".codelens/search.db"
+  path: "search.db"
   
 search:
   default_limit: 50
@@ -388,7 +388,7 @@ def safe_search(engine, query, max_retries=3):
 3. **检查数据库大小**
    ```python
    import os
-   db_size = os.path.getsize(".codelens/search.db") / (1024 * 1024)  # MB
+   db_size = os.path.getsize("search.db") / (1024 * 1024)  # MB
    print(f"数据库大小: {db_size:.2f} MB")
    ```
 

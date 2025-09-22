@@ -34,7 +34,10 @@ class CodeSearchAPIServer:
         """
         self.config = self._load_config(config_path)
         self.search_engine = SemanticSearchEngine(config_path)
-        self.db = CodeDatabase(self.config.get('database', {}).get('file', '.codelens/search.db'))
+        from ..utils.config_utils import get_database_path
+        db_file = self.config.get('database', {}).get('file', 'search.db')
+        db_path = get_database_path(db_file)
+        self.db = CodeDatabase(db_path)
         
         # 创建Flask应用
         self.app = Flask(__name__)
@@ -59,7 +62,7 @@ class CodeSearchAPIServer:
         except FileNotFoundError:
             logger.warning(f"配置文件 {config_path} 不存在，使用默认配置")
             return {
-                'database': {'file': '.codelens/search.db'},
+                'database': {'file': 'search.db'},
                 'search': {'max_results': 10},
                 'repository': {'path': '.'}
             }

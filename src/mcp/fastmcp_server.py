@@ -37,11 +37,11 @@ sys.path.insert(0, str(utils_path))
 try:
     from ..core.semantic_search import SemanticSearchEngine
     from ..core.database import CodeDatabase
-    from ..utils.config_utils import load_ai_editor_config, get_database_path
+    from ..utils.config_utils import load_ai_editor_config, get_database_path, get_runtime_dir
 except ImportError:
     from semantic_search import SemanticSearchEngine
     from database import CodeDatabase
-    from config_utils import load_ai_editor_config, get_database_path
+    from config_utils import load_ai_editor_config, get_database_path, get_runtime_dir
 
 # AI编辑器优化的日志配置
 def setup_ai_optimized_logging(config: Dict[str, Any]) -> None:
@@ -71,7 +71,7 @@ mcp = FastMCP("intelligent-codelens")
 # 全局常量 - 从配置文件读取
 def get_default_config_path():
     """获取默认配置路径"""
-    return ".codelens/config.yml"
+    return "config/config.yaml"
 
 DEFAULT_CONFIG_PATH = get_default_config_path()
 
@@ -129,11 +129,11 @@ def initialize_ai_components(config_path: str = DEFAULT_CONFIG_PATH, work_dir: O
     # 使用公共配置加载函数
     config = load_ai_editor_config(config_path)
     
-    # 确保.codelens目录存在（基于当前工作目录）
-    codelens_dir = os.path.join(current_dir, '.codelens')
-    if not os.path.exists(codelens_dir):
-        os.makedirs(codelens_dir, exist_ok=True)
-        logger.info(f"📁 已创建.codelens目录: {codelens_dir}")
+    # 确保运行时目录存在
+    runtime_dir = get_runtime_dir(config)
+    if not os.path.exists(runtime_dir):
+        os.makedirs(runtime_dir, exist_ok=True)
+        logger.info(f"📁 已创建运行时目录: {runtime_dir}")
     
     # 设置日志
     setup_ai_optimized_logging(config)
@@ -143,8 +143,6 @@ def initialize_ai_components(config_path: str = DEFAULT_CONFIG_PATH, work_dir: O
     
     # 使用公共函数获取数据库路径
     db_file = get_database_path(config)
-    if not os.path.isabs(db_file):
-        db_file = os.path.join(current_dir, db_file)
     
     db_manager = CodeDatabase(db_file)
     
@@ -362,7 +360,7 @@ async def get_function_details(function_name: str, file_path: Optional[str] = No
     try:
         # 直接创建数据库实例，不依赖全局变量（基于工作目录）
         config = load_ai_editor_config()
-        db_file = config.get('database', {}).get('file', '.codelens/search.db')
+        db_file = config.get('database', {}).get('file', 'search.db')
         if not os.path.isabs(db_file):
             # 基于当前工作目录解析相对路径
             db_file = os.path.join(os.getcwd(), db_file)
@@ -411,13 +409,13 @@ async def get_database_stats() -> str:
         config = load_ai_editor_config(str(config_path))
         
         # 获取数据库路径
-        db_path = config.get('database', {}).get('file', '.codelens/search.db')
+        db_path = config.get('database', {}).get('file', 'search.db')
         
         # 确保使用绝对路径
         if not os.path.isabs(db_path):
             db_path = str(base_dir / db_path)
         
-        logger.debug(f"get_database_stats - 配置中的数据库文件: {config.get('database', {}).get('file', '.codelens/search.db')}")
+        logger.debug(f"get_database_stats - 配置中的数据库文件: {config.get('database', {}).get('file', 'search.db')}")
         logger.debug(f"get_database_stats - 解析后的数据库路径: {db_path}")
         logger.debug(f"get_database_stats - 数据库文件是否存在: {os.path.exists(db_path)}")
         
@@ -505,8 +503,8 @@ def start_web_service(config: Dict[str, Any]) -> Optional[subprocess.Popen]:
             logger.error(f"❌ [Web-Service] 找不到 web.py 文件: {web_script_path}")
             return None
         
-        # 验证配置文件存在
-        config_path = os.path.join(current_dir, '.codelens', 'config.yml')
+        # 验证配置文件存在（使用新的配置路径）
+        config_path = os.path.join(current_dir, 'config', 'config.yaml')
         if not os.path.exists(config_path):
             logger.warning(f"⚠️ [Web-Service] 配置文件不存在，Web服务将使用默认配置: {config_path}")
         

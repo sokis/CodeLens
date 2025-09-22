@@ -171,7 +171,7 @@ search:
 
 ```yaml
 database:
-  file: "${DB_FILE:-.codelens/search.db}"
+  file: "${DB_FILE:-search.db}"
   
 api:
   host: "${API_HOST:-localhost}"

@@ -9,16 +9,25 @@ project:
   author: "Local Code Search Team"
   license: "MIT"
 
+# ==================== 服务器基本信息 ====================
+server:
+  name: "ai-editor-code-search"
+  version: "2.0.0"
+  description: "AI编辑器专用代码搜索系统"
+  # AI编辑器优化设置
+  ai_optimized: true
+  response_format: "structured"  # 结构化响应，便于AI理解
+
 # ==================== 数据库配置 ====================
 database:
   # 数据库文件路径
-  file: ".codelens/search.db"
-  path: ".codelens/search.db"  # 兼容旧版本
+  file: "search.db"
+  path: "search.db"  # 兼容旧版本
   
   # 备份配置
   backup_enabled: true
   backup_interval: 1800  # 30分钟
-  backup_path: "data/backups/"
+  backup_path: "{runtime_dir}/backups/"  # 备份文件也放到运行时目录
   auto_backup: true
   max_backups: 10
   
@@ -28,16 +37,15 @@ database:
   timeout: 30
   connection_pool_size: 10
   
-  # 索引优化
-  auto_vacuum: true
-  synchronous: "NORMAL"
-  journal_mode: "WAL"
+  # AI编辑器专用索引优化
+  index_optimization: "ai_context"
+  enable_semantic_cache: true
 
 # ==================== 日志配置 ====================
 logging:
   level: "INFO"
   format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
-  file: "logs/app.log"
+  file: "{runtime_dir}/logs/app.log"  # 日志文件放到运行时目录
   max_size: "10MB"
   backup_count: 5
   console_output: true
@@ -60,23 +68,27 @@ cache:
   # 缓存策略
   strategy: "LRU"  # LRU, LFU, FIFO
   memory_limit: "100MB"
-  disk_cache: false
+  disk_cache: true  # 启用磁盘缓存
+  cache_dir: "{runtime_dir}/cache/"  # 缓存文件放到运行时目录
 
 # ==================== 基础路径配置 ====================
 paths:
-  # 数据目录
-  data_dir: "data"
-  logs_dir: "logs"
-  cache_dir: "cache"
-  config_dir: "config"
+  # 运行时根目录（可配置）
+  runtime_dir: ".codelens"  # 运行时数据根目录，可自定义
+  
+  # 运行时数据目录（基于runtime_dir）
+  data_dir: "{runtime_dir}/data"
+  logs_dir: "{runtime_dir}/logs"
+  cache_dir: "{runtime_dir}/cache"
+  config_dir: "config"  # 配置文件保持在config目录
   
   # 临时文件
-  temp_dir: "tmp"
-  upload_dir: "uploads"
+  temp_dir: "{runtime_dir}/tmp"
+  upload_dir: "{runtime_dir}/uploads"
   
   # 索引文件
-  index_dir: "data/index"
-  backup_dir: "data/backups"
+  index_dir: "{runtime_dir}/index"
+  backup_dir: "{runtime_dir}/backups"
 
 # ==================== 搜索引擎配置 ====================
 search_engine:
@@ -98,7 +110,7 @@ search_engine:
   default_mode: "hybrid"
   
   # 搜索限制
-  max_results: 100
+  max_results: 50  # AI编辑器优化：减少结果数量提高响应速度
   max_query_length: 1000
   timeout: 30
   
@@ -106,6 +118,27 @@ search_engine:
   enable_parallel_search: true
   thread_pool_size: 4
   batch_size: 1000
+
+# ==================== AI编辑器搜索优化配置 ====================
+search:
+  # 基本搜索参数
+  max_results: 50
+  default_limit: 20
+  similarity_threshold: 0.3
+  min_relevance_score: 0.3  # 提高相关性阈值，减少噪音
+  
+  # 搜索引擎配置
+  model_name: "sentence-transformers/all-MiniLM-L6-v2"
+  cache_size: 1000
+  enable_fuzzy_search: true
+  
+  # AI编辑器特定配置
+  context_aware: true  # 上下文感知搜索
+  semantic_search: true  # 语义搜索
+  code_completion_mode: true  # 代码补全模式
+  
+  # 引用增强搜索配置
+  enhanced_search_config: "config.yaml"
 
 # ==================== 支持的编程语言 ====================
 languages:
@@ -768,6 +801,49 @@ api:
     rate_limit: 100  # 每分钟请求数
 
 # ==================== Web服务配置 ====================
+# 注意：此配置已移至上方AI编辑器专用配置后，避免重复
+
+# ==================== MCP服务器配置 ====================
+mcp:
+  # 默认配置
+  default_config_path: "config/config.yaml"  # 更新为主配置文件路径
+  
+  # 服务器配置
+  server:
+    host: "127.0.0.1"
+    port: 3000
+    
+  # 预热配置
+  warmup:
+    enabled: true
+    query: "__warmup__"
+    limit: 1
+    
+  # 超时配置
+  timeouts:
+    startup_timeout: 5
+    request_timeout: 30
+
+# ==================== AI编辑器专用配置 ====================
+ai_editor:
+  # 响应格式优化
+  response_format: "structured"
+  include_metadata: true
+  include_line_numbers: true
+  
+  # 上下文感知
+  context_window: 100  # 上下文行数
+  smart_context: true  # 智能上下文提取
+  
+  # 代码补全优化
+  completion_mode: true
+  snippet_length: 50  # 代码片段长度
+  
+  # 性能优化
+  cache_enabled: true
+  preload_common_queries: true
+
+# ==================== Web服务配置 ====================
 web:
   # 服务器配置
   server:
@@ -786,26 +862,87 @@ web:
     auto_reload: false
     cache_size: 100
 
-# ==================== MCP服务器配置 ====================
-mcp:
-  # 默认配置
-  default_config_path: ".codelens/config.yml"
-  
+# ==================== API服务器配置 ====================
+api:
   # 服务器配置
-  server:
-    host: "127.0.0.1"
-    port: 3000
-    
-  # 预热配置
-  warmup:
+  host: "localhost"
+  port: 8000
+  debug: false
+  
+  # 跨域配置
+  cors:
     enabled: true
-    query: "__warmup__"
-    limit: 1
+    origins: ["*"]
+    methods: ["GET", "POST", "PUT", "DELETE"]
+    headers: ["Content-Type", "Authorization"]
+  
+  # 限流配置
+  rate_limit:
+    enabled: true
+    requests_per_minute: 100
+    burst_size: 10
+  
+  # 认证配置
+  auth:
+    enabled: false
+    secret_key: "your-secret-key-here"
+    token_expiry: 3600  # 1小时
+
+# ==================== 性能配置 ====================
+performance:
+  # 内存配置
+  memory:
+    max_memory_usage: "512MB"
+    gc_threshold: 0.8
     
-  # 超时配置
-  timeouts:
-    startup_timeout: 5
-    request_timeout: 30
+  # 并发配置
+  concurrency:
+    max_workers: 4
+    queue_size: 100
+    
+  # 缓存配置
+  cache:
+    enabled: true
+    size: 1000
+    ttl: 300
+
+# ==================== 安全配置 ====================
+security:
+  # 文件访问限制
+  file_access:
+    allowed_extensions: [".py", ".js", ".ts", ".java", ".cpp", ".c", ".h", ".hpp", ".go", ".rs", ".rb", ".php", ".cs", ".swift", ".kt", ".scala", ".clj", ".hs", ".ml", ".r", ".m", ".pl", ".sh", ".bash", ".zsh", ".fish", ".ps1", ".bat", ".cmd", ".vbs", ".lua", ".tcl", ".awk", ".sed", ".vim", ".emacs", ".el", ".lisp", ".scm", ".rkt", ".jl", ".dart", ".elm", ".ex", ".exs", ".erl", ".hrl", ".f90", ".f95", ".f03", ".f08", ".for", ".ftn", ".pas", ".pp", ".inc", ".asm", ".s", ".S", ".nasm", ".yasm", ".masm", ".gas", ".att", ".intel", ".arm", ".mips", ".x86", ".x64", ".amd64", ".i386", ".i686", ".sparc", ".ppc", ".ppc64", ".alpha", ".ia64", ".m68k", ".sh4", ".avr", ".pic", ".dsp", ".fpga", ".vhdl", ".verilog", ".sv", ".svh", ".v", ".vh", ".vg", ".vl", ".vp", ".vt", ".vu", ".vw", ".vx", ".vy", ".vz"]
+    max_file_size: "10MB"
+    
+  # 路径限制
+  path_restrictions:
+    allowed_paths: ["."]
+    blocked_paths: ["/etc", "/usr", "/var", "/sys", "/proc", "/dev", "/boot", "/root", "/home"]
+    
+  # 命令执行限制
+  command_restrictions:
+    enabled: true
+    allowed_commands: []
+    blocked_commands: ["rm", "del", "format", "fdisk", "mkfs", "dd", "sudo", "su", "chmod", "chown"]
+
+# ==================== 监控配置 ====================
+monitoring:
+  # 指标收集
+  metrics:
+    enabled: true
+    collection_interval: 60  # 秒
+    retention_period: 86400  # 24小时
+    
+  # 健康检查
+  health_check:
+    enabled: true
+    endpoint: "/health"
+    interval: 30  # 秒
+    
+  # 日志监控
+  log_monitoring:
+    enabled: true
+    error_threshold: 10  # 每分钟错误数阈值
+    warning_threshold: 50  # 每分钟警告数阈值
 
 # ==================== 搜索默认值配置 ====================
 search_defaults:

@@ -26,7 +26,7 @@
 ├── mcp_server.py           # MCP服务器主程序
 ├── mcp_config.yaml         # 服务器配置文件
 ├── mcp_client_example.py   # 客户端测试示例
-├── start_mcp_server.sh     # 服务器启动脚本
+├── scripts/start_mcp_server.sh     # 服务器启动脚本
 ├── requirements.txt        # 项目依赖（包含MCP支持）
 └── README_MCP.md          # 本说明文档
 ```
@@ -46,7 +46,7 @@ pip install -r requirements.txt
 ```yaml
 # 数据库配置
 database:
-  file: ".codelens/search.db"
+  file: "search.db"
 
 # 搜索配置
 search:
@@ -78,7 +78,7 @@ python3 indexer.py
 使用提供的启动脚本：
 
 ```bash
-./start_mcp_server.sh
+./scripts/start_mcp_server.sh
 ```
 
 或直接运行：

@@ -87,6 +87,7 @@ CodeLens是一个专门为**AI编辑器**设计的智能代码搜索引擎，基
 ## 📁 项目结构
 
 ```
+intelligent-codelens/
 ├── src/                    # 源代码目录
 │   ├── core/              # 核心功能模块
 │   │   ├── enhanced_search_engine.py  # 主搜索引擎
@@ -99,8 +100,31 @@ CodeLens是一个专门为**AI编辑器**设计的智能代码搜索引擎，基
 │   │   ├── api_wsgi.py              # WSGI应用
 │   │   └── web.py                   # Web界面
 │   ├── mcp/               # MCP协议模块
-│   │   ├── mcp_server.py            # MCP服务器
-│   │   └── fastmcp_server.py        # 快速MCP服务器
+│   │   └── fastmcp_server.py        # MCP服务器实现
+│   ├── utils/             # 工具模块
+│   │   └── config_utils.py          # 配置管理
+│   └── tools/             # 工具脚本
+├── scripts/               # 部署和管理脚本
+│   ├── deploy.sh                    # 生产环境部署
+│   ├── start_mcp_server.sh          # MCP服务器启动
+│   ├── status.sh                    # 服务状态检查
+│   ├── stop.sh                      # 服务停止
+│   ├── install_grammars.sh          # 语法文件安装
+│   └── setup_mcp.py                 # MCP环境配置
+├── docs/                  # 文档目录
+│   ├── API.md                       # API文档
+│   ├── CONFIG.md                    # 配置说明
+│   ├── MCP_SETUP_GUIDE.md           # MCP配置指南
+│   ├── USER_GUIDE.md                # 用户指南
+│   ├── RELEASE_GUIDE.md             # 发布指南
+│   └── setup/                       # 安装配置文档
+├── tests/                 # 测试代码
+├── examples/              # 示例代码和配置
+├── config/                # 配置文件模板
+├── grammars/              # Tree-sitter语法文件
+├── temp/                  # 临时文件目录
+└── .codelens/             # 运行时数据目录
+```
 │   ├── tools/             # 工具和演示
 │   │   └── demo.py                  # 演示程序
 │   └── config/            # 配置文件

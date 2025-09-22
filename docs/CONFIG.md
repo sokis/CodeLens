@@ -10,67 +10,225 @@
 
 ### 数据库配置
 
+# 配置文件说明
+
+本文档详细说明了 AI 编辑器代码搜索系统的配置选项。
+
+## 基本配置结构
+
 ```yaml
+# 运行时目录配置
+paths:
+  runtime_dir: ".codelens"  # 运行时数据根目录，可自定义
+
+# 数据库配置
 database:
   # 数据库文件路径（必需）
-  file: ".codelens/search.db"
-  path: ".codelens/search.db"  # 兼容旧版本，与 file 等效
+  file: "search.db"
+  path: "search.db"  # 兼容旧版本，与 file 等效
   
   # 连接超时（可选，默认30秒）
   timeout: 30
-```
 
-### 仓库配置
-
-```yaml
+# 仓库配置
 repository:
-  # 仓库根路径（必需）
+  # 仓库根目录（必需）
   path: "."
   
-  # 搜索目录列表（可选）
-  search_directories:
-    - "src"
-    - "lib"
-    - "docs"
+  # 包含的文件模式（可选）
+  include_patterns:
+    - "*.py"
+    - "*.js"
+    - "*.ts"
+    - "*.java"
+    - "*.cpp"
+    - "*.c"
+    - "*.h"
+    - "*.go"
+    - "*.rs"
+    - "*.php"
+    - "*.rb"
+    - "*.swift"
+    - "*.kt"
+    - "*.scala"
+    - "*.cs"
+    - "*.vb"
+    - "*.sql"
+    - "*.html"
+    - "*.css"
+    - "*.scss"
+    - "*.less"
+    - "*.vue"
+    - "*.jsx"
+    - "*.tsx"
+    - "*.md"
+    - "*.yml"
+    - "*.yaml"
+    - "*.json"
+    - "*.xml"
+    - "*.toml"
+    - "*.ini"
+    - "*.cfg"
+    - "*.conf"
+    - "*.sh"
+    - "*.bat"
+    - "*.ps1"
+    - "*.dockerfile"
+    - "Dockerfile"
+    - "Makefile"
+    - "*.mk"
+    - "*.cmake"
+    - "CMakeLists.txt"
+  
+  # 排除的文件模式（可选）
+  exclude_patterns:
+    - "*.pyc"
+    - "*.pyo"
+    - "*.pyd"
+    - "__pycache__/*"
+    - "*.so"
+    - "*.dylib"
+    - "*.dll"
+    - "*.exe"
+    - "*.o"
+    - "*.obj"
+    - "*.class"
+    - "*.jar"
+    - "*.war"
+    - "*.ear"
+    - "node_modules/*"
+    - ".git/*"
+    - ".svn/*"
+    - ".hg/*"
+    - ".bzr/*"
+    - "*.log"
+    - "*.tmp"
+    - "*.temp"
+    - "*.cache"
+    - "*.bak"
+    - "*.swp"
+    - "*.swo"
+    - "*~"
+
+# 搜索配置
+search:
+  # 最大搜索结果数（可选，默认10）
+  max_results: 10
+  
+  # 搜索超时时间（可选，默认30秒）
+  timeout: 30
+
+# 日志配置
+logging:
+  # 日志级别（可选，默认INFO）
+  level: "INFO"
+  
+  # 日志文件路径（可选）
+  file: "{runtime_dir}/logs/app.log"
 ```
 
-### 支持的编程语言
+## 配置参数详解
 
+### 运行时目录配置 (paths)
+
+| 参数 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| runtime_dir | string | ".codelens" | 运行时数据根目录，所有运行时文件将存储在此目录下 |
+
+### 数据库配置 (database)
+
+| 参数 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| file | string | "search.db" | 数据库文件路径 |
+| path | string | "search.db" | 数据库文件路径（兼容旧版本） |
+| timeout | int | 30 | 数据库连接超时时间（秒） |
+
+### 仓库配置 (repository)
+
+| 参数 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| path | string | "." | 仓库根目录路径 |
+| include_patterns | list | 见上方示例 | 包含的文件模式列表 |
+| exclude_patterns | list | 见上方示例 | 排除的文件模式列表 |
+
+### 搜索配置 (search)
+
+| 参数 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| max_results | int | 10 | 最大搜索结果数 |
+| timeout | int | 30 | 搜索超时时间（秒） |
+
+### 日志配置 (logging)
+
+| 参数 | 类型 | 默认值 | 说明 |
+|------|------|--------|------|
+| level | string | "INFO" | 日志级别（DEBUG, INFO, WARNING, ERROR, CRITICAL） |
+| file | string | "{runtime_dir}/logs/app.log" | 日志文件路径 |
+
+## 配置示例
+
+### 最小配置
 ```yaml
-# 支持的编程语言列表
-languages:
-  - "python"
-  - "javascript" 
-  - "typescript"
-  - "java"
-  - "cpp"
-  - "c"
-  - "go"
-  - "rust"
-  - "php"
-  - "ruby"
-  - "swift"
-  - "kotlin"
-  - "scala"
+# 最小配置
+database:
+  file: "search.db"
+
+repository:
+  path: "."
 ```
 
-### 索引器配置
+### 完整配置示例
+```yaml
+# 完整配置示例
+database:
+  file: "search.db"
+  timeout: 30
+
+repository:
+  path: "."
+  include_patterns:
+    - "*.py"
+    - "*.js"
+    - "*.ts"
+  exclude_patterns:
+    - "node_modules/*"
+    - ".git/*"
+
+search:
+  max_results: 20
+  timeout: 60
+
+logging:
+  level: "DEBUG"
+  file: "{runtime_dir}/logs/debug.log"
+```
+
+## 路径模板变量
+
+配置文件支持以下模板变量：
+
+- `{runtime_dir}`: 运行时数据根目录，对应 `paths.runtime_dir` 配置项
+
+使用模板变量可以让配置更加灵活，便于在不同环境中部署。
+
+## 注意事项
+
+1. **路径配置**: 所有路径都支持相对路径和绝对路径
+2. **模板变量**: 路径配置支持 `{runtime_dir}` 模板变量
+3. **向后兼容**: 支持旧版本的 `path` 字段配置
+4. **文件模式**: 支持 glob 模式匹配
+5. **运行时目录**: 默认为 `.codelens`，可通过 `paths.runtime_dir` 自定义
+
+## 环境变量支持
+
+配置文件支持环境变量替换，格式为 `${VAR_NAME:default_value}`：
 
 ```yaml
-indexing:
-  # 批处理大小（可选，默认100）
-  batch_size: 100
-  
-  # 最大文件大小（可选，默认1MB）
-  max_file_size: 1048576
-  
-  # 排除目录（可选）
-  exclude_dirs:
-    - "__pycache__"
-    - "node_modules"
-    - ".git"
-    - "dist"
-    - "build"
+database:
+  file: "${DB_FILE:-search.db}"
+
+repository:
+  path: "${REPO_PATH:-.}"
 ```
 
 ### 搜索配置
@@ -87,8 +245,8 @@ search:
 
 | 参数 | 类型 | 默认值 | 说明 |
 |------|------|--------|------|
-| file | string | ".codelens/search.db" | 数据库文件路径 |
-| path | string | ".codelens/search.db" | 数据库文件路径（兼容旧版本） |
+| file | string | "search.db" | 数据库文件路径 |
+| path | string | "search.db" | 数据库文件路径（兼容旧版本） |
 | timeout | int | 30 | 数据库连接超时时间（秒） |
 
 ### 仓库配置 (repository)
@@ -119,7 +277,7 @@ search:
 ```yaml
 # 最小配置
 database:
-  file: ".codelens/search.db"
+  file: "search.db"
 
 repository:
   path: "."
@@ -134,7 +292,7 @@ languages:
 ```yaml
 # 完整配置示例
 database:
-  file: ".codelens/search.db"
+  file: "search.db"
   timeout: 30
 
 repository:

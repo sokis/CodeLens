@@ -102,7 +102,7 @@ local-code/
 repo_path: "/path/to/your/project"
 
 # 数据库文件
-db_file: ".codelens/search.db"
+db_file: "search.db"
 
 # 支持的编程语言
 languages: ["python", "javascript", "java", "go"]

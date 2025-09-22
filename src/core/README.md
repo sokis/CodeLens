@@ -201,7 +201,7 @@ results = semantic.search_similar(query_vector, top_k=10)
 
 ```yaml
 database:
-  path: ".codelens/search.db"
+  path: "search.db"
   timeout: 30
 
 semantic_search:

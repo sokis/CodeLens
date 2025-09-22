@@ -14,7 +14,62 @@ from pathlib import Path
 logger = logging.getLogger(__name__)
 
 
-def load_ai_editor_config(config_path: str = ".codelens/config.yml") -> Dict[str, Any]:
+def get_runtime_dir(config: Dict[str, Any]) -> str:
+    """
+    获取运行时目录路径
+    
+    Args:
+        config: 配置字典
+        
+    Returns:
+        运行时目录路径
+    """
+    # 从配置中获取运行时目录
+    runtime_dir = config.get('paths', {}).get('runtime_dir', '.codelens')
+    
+    # 基于当前工作目录解析相对路径
+    if not os.path.isabs(runtime_dir):
+        runtime_dir = os.path.join(os.getcwd(), runtime_dir)
+    
+    # 确保目录存在
+    os.makedirs(runtime_dir, exist_ok=True)
+    
+    return runtime_dir
+
+
+def resolve_path_template(path_template: str, config: Dict[str, Any]) -> str:
+    """
+    解析路径模板变量
+    
+    Args:
+        path_template: 包含模板变量的路径字符串
+        config: 配置字典
+        
+    Returns:
+        解析后的实际路径
+    """
+    if not path_template:
+        return path_template
+        
+    # 获取运行时目录
+    runtime_dir = get_runtime_dir(config)
+    
+    # 替换模板变量
+    resolved_path = path_template.replace('{runtime_dir}', runtime_dir)
+    
+    # 基于当前工作目录解析相对路径
+    if not os.path.isabs(resolved_path):
+        resolved_path = os.path.join(os.getcwd(), resolved_path)
+    
+    # 确保目录存在
+    dir_path = os.path.dirname(resolved_path)
+    if dir_path:
+        os.makedirs(dir_path, exist_ok=True)
+    
+    return resolved_path
+
+
+def load_ai_editor_config(config_path: str = "config/config.yaml") -> Dict[str, Any]:
     """
     加载AI编辑器优化的配置文件
     
@@ -77,14 +132,10 @@ def get_database_path(config: Dict[str, Any]) -> str:
         db_file = config['db_file']
     else:
         # 使用默认路径
-        db_file = '.codelens/search.db'
+        db_file = 'search.db'
     
-    # 基于当前工作目录解析相对路径
-    if not os.path.isabs(db_file):
-        db_file = os.path.join(os.getcwd(), db_file)
-    
-    # 确保目录存在
-    os.makedirs(os.path.dirname(db_file), exist_ok=True)
+    # 解析路径模板变量
+    db_file = resolve_path_template(db_file, config)
     
     return db_file
 
@@ -179,7 +230,7 @@ def _create_default_config(config_path: str) -> Dict[str, Any]:
             'version': '2.0.0'
         },
         'database': {
-            'file': '.codelens/search.db',
+            'file': 'search.db',
             'timeout': 30
         },
         'search': {
@@ -240,7 +291,7 @@ def _get_fallback_config() -> Dict[str, Any]:
             'version': '2.0.0'
         },
         'database': {
-            'file': '.codelens/search.db',
+            'file': 'search.db',
             'timeout': 30
         },
         'search': {
@@ -325,7 +376,7 @@ server:
 
 # 数据库配置
 database:
-  file: ".codelens/search.db"
+  file: "search.db"
   timeout: 30
 
 # 搜索配置
@@ -364,3 +415,59 @@ performance:
   memory_optimization: true
   index_preloading: true
 """
+
+
+def get_log_path(config: Dict[str, Any]) -> str:
+    """
+    获取日志文件路径
+    
+    Args:
+        config: 配置字典
+        
+    Returns:
+        日志文件路径
+    """
+    log_file = config.get('logging', {}).get('file', '{runtime_dir}/logs/app.log')
+    return resolve_path_template(log_file, config)
+
+
+def get_cache_dir(config: Dict[str, Any]) -> str:
+    """
+    获取缓存目录路径
+    
+    Args:
+        config: 配置字典
+        
+    Returns:
+        缓存目录路径
+    """
+    cache_dir = config.get('cache', {}).get('cache_dir') or config.get('paths', {}).get('cache_dir', '{runtime_dir}/cache')
+    return resolve_path_template(cache_dir, config)
+
+
+def get_backup_dir(config: Dict[str, Any]) -> str:
+    """
+    获取备份目录路径
+    
+    Args:
+        config: 配置字典
+        
+    Returns:
+        备份目录路径
+    """
+    backup_dir = config.get('database', {}).get('backup_path') or config.get('paths', {}).get('backup_dir', '{runtime_dir}/backups')
+    return resolve_path_template(backup_dir, config)
+
+
+def get_temp_dir(config: Dict[str, Any]) -> str:
+    """
+    获取临时目录路径
+    
+    Args:
+        config: 配置字典
+        
+    Returns:
+        临时目录路径
+    """
+    temp_dir = config.get('paths', {}).get('temp_dir', '{runtime_dir}/tmp')
+    return resolve_path_template(temp_dir, config)

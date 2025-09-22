@@ -124,7 +124,7 @@ mkdir -p .trae
    - 检查服务器日志
 
 3. **搜索无结果**
-   - 确保数据库文件 `.codelens/search.db` 存在
+   - 确保数据库文件 `search.db` 存在
    - 运行索引器：`python3 indexer.py`
    - 检查配置文件 `config.yaml`
 

@@ -7,7 +7,7 @@
 ## 配置文件结构
 
 ### 统一配置文件路径
-- 默认配置文件：`.codelens/config.yml`
+- 默认配置文件：`config/config.yaml`
 - 两个模块使用相同的配置文件和配置结构
 
 ### 核心配置项
@@ -21,7 +21,7 @@ server:
 
 # 数据库配置
 database:
-  file: ".codelens/search.db"  # 统一使用 file 字段
+  file: "search.db"  # 统一使用 file 字段
   timeout: 30
 
 # 搜索配置
@@ -140,13 +140,13 @@ is_valid = validate_config(config)
 1. **数据库配置**
    ```yaml
    # 旧格式
-   db_file: ".codelens/search.db"
+   db_file: "search.db"
    database:
-     path: ".codelens/search.db"
+     path: "search.db"
    
    # 新格式（推荐）
    database:
-     file: ".codelens/search.db"
+     file: "search.db"
    ```
 
 2. **Web服务配置**
@@ -169,7 +169,7 @@ is_valid = validate_config(config)
 
 1. **配置文件不存在**
    - 系统会自动创建默认配置文件
-   - 检查 `.codelens/config.yml` 是否存在
+   - 检查 `config/config.yaml` 是否存在
 
 2. **配置格式错误**
    - 检查YAML语法是否正确
@@ -187,10 +187,10 @@ is_valid = validate_config(config)
 
 ```bash
 # 测试配置文件
-python src/mcp/fastmcp_server.py --test --config .codelens/config.yml
+python src/mcp/fastmcp_server.py --test --config config/config.yaml
 
 # 启动Web服务（调试模式）
-python src/api/web.py --config .codelens/config.yml --debug
+python src/api/web.py --config config/config.yaml --debug
 
 # 验证配置
 python -c "
@@ -203,7 +203,7 @@ print('配置有效:', validate_config(config))
 ## 最佳实践
 
 1. **使用统一配置文件**
-   - 所有模块使用相同的 `.codelens/config.yml`
+   - 所有模块使用相同的 `config/config.yaml`
    - 避免创建多个配置文件
 
 2. **配置版本控制**
@@ -226,6 +226,6 @@ print('配置有效:', validate_config(config))
 from src.utils.config_utils import get_config_template
 
 template = get_config_template()
-with open('.codelens/config.yml', 'w') as f:
+with open('config/config.yaml', 'w') as f:
     f.write(template)
 ```

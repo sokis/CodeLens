@@ -86,7 +86,7 @@ check_config() {
 
 # 检查数据库
 check_database() {
-    if [ ! -f ".codelens/search.db" ]; then
+    if [ ! -f "search.db" ]; then
         log_warning "数据库文件不存在，请先运行索引器"
         log_info "运行: python3 indexer.py"
     else

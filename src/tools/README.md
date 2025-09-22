@@ -162,7 +162,7 @@ for directory in directories:
 ```python
 DEMO_CONFIG = {
     'search_engine': {
-        'database_path': '.codelens/search.db',
+        'database_path': 'search.db',
         'max_results': 50
     },
     'performance_test': {

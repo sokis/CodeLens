@@ -44,17 +44,21 @@ class SemanticSearchEngine:
         self.config = self._load_config(config_path)
         self.config_file = config_path  # 保存配置文件路径
         # 支持两种配置格式：新格式 database.file 和旧格式 db_file
-        db_file = self.config.get('database', {}).get('file', self.config.get('db_file', '.codelens/search.db'))
+        db_file = self.config.get('database', {}).get('file', self.config.get('db_file', 'search.db'))
         
         # 初始化数据库连接，增加错误处理
         try:
-            self.db = CodeDatabase(db_file)
+            from ..utils.config_utils import get_database_path
+            db_path = get_database_path(db_file)
+            self.db = CodeDatabase(db_path)
         except Exception as e:
             import logging
             logger = logging.getLogger(__name__)
             logger.error(f"数据库初始化失败: {e}")
             # 使用默认数据库文件作为备选
-            self.db = CodeDatabase('.codelens/search.db')
+            from ..utils.config_utils import get_database_path
+            db_path = get_database_path('search.db')
+            self.db = CodeDatabase(db_path)
         
         # 初始化 spaCy（如果可用）
         self.nlp = None
@@ -234,7 +238,7 @@ class SemanticSearchEngine:
             默认配置字典
         """
         return {
-            'database': {'file': '.codelens/search.db'},
+            'database': {'file': 'search.db'},
             'search': {'max_results': 10},
             'repository': {'path': '.'},
             'spacy': {'model': 'zh_core_web_sm'},

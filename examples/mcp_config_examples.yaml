@@ -6,7 +6,7 @@
 # ============================================
 personal_dev:
   database:
-    file: ".codelens/search.db"
+    file: "search.db"
     timeout: 30
   
   repository:
@@ -36,7 +36,7 @@ personal_dev:
 # ============================================
 team_project:
   database:
-    file: ".codelens/team_search.db"
+    file: "{runtime_dir}/team_search.db"
     timeout: 60
   
   repository:
@@ -74,7 +74,7 @@ team_project:
 # ============================================
 opensource_analysis:
   database:
-    file: ".codelens/analysis.db"
+    file: "{runtime_dir}/analysis.db"
     timeout: 120
   
   repository:
@@ -120,7 +120,7 @@ opensource_analysis:
 # ============================================
 minimal_config:
   database:
-    file: ".codelens/search.db"
+    file: "search.db"
   
   repository:
     path: "."

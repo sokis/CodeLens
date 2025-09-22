@@ -106,35 +106,109 @@ dmypy.json
 *.swo
 *~
 
-# macOS
+# OS
 .DS_Store
-.AppleDouble
-.LSOverride
-
-# Thumbnails
+.DS_Store?
 ._*
-
-# Files that might appear in the root of a volume
-.DocumentRevisions-V100
-.fseventsd
 .Spotlight-V100
-.TemporaryItems
 .Trashes
-.VolumeIcon.icns
-.com.apple.timemachine.donotpresent
+ehthumbs.db
+Thumbs.db
 
-# Directories potentially created on remote AFP share
-.AppleDB
-.AppleDesktop
-Network Trash Folder
-Temporary Items
-.apdisk
+# Project specific - 运行时数据文件（保留.codelens目录用于运行时数据）
+.codelens/search.db*
+.codelens/logs/
+.codelens/cache/
+.codelens/data/
+.codelens/tmp/
+.codelens/uploads/
+.codelens/index/
+.codelens/backups/
+.codelens/*.db
+.codelens/*.log
+.codelens/*.cache
+config/local.yaml
+config/development.yaml
+config/production.yaml
+*.pid
+*.sock
 
-# Project specific
-*.db
-*.sqlite
-*.sqlite3
-.codelens/search.db
+# Logs
+logs/
+*.log
+
+# Environment variables
+.env
+.env.local
+.env.development
+.env.production
+
+# Backup files
+*.bak
+*.backup
+*.orig
+
+# Temporary files
+tmp/
 temp/
-.benchmarks/
-ai_editor_mcp.log
+*.tmp
+
+# Test files
+test_*.py
+*_test.py
+
+# Coverage
+.coverage
+htmlcov/
+
+# Documentation build
+docs/_build/
+docs/build/
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# PyInstaller
+*.manifest
+*.spec
+
+# Installer logs
+pip-log.txt
+pip-delete-this-directory.txt
+
+# Unit test / coverage reports
+htmlcov/
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
